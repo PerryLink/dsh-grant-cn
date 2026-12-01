@@ -11,7 +11,7 @@
 
 *चीनी अनुदान आवेदनों (चीन के राष्ट्रीय प्राकृतिक विज्ञान फ़ाउंडेशन और समान) के लिए एक स्टार्टर चेकलिस्ट: 19 संरचना / गुण / घोषणा जाँचें, बजट का गणित और संरचना सत्यापन, और आवेदन-सामग्री पैक स्कैन। एक कीवर्ड चेकलिस्ट, समीक्षा निर्णय नहीं।*
 
-[English](README.md) · [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
+[English](README.md) · [简体中文](README.zh.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-brightgreen.svg)]()

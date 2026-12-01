@@ -11,7 +11,7 @@
 
 *面向中文基金申请书（国家自然科学基金等）的起步清单：19 项结构/属性/声明检查、预算算术与结构校验、申请材料包扫描。关键词清单，不是评审结论。*
 
-[English](README.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
+[English](README.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-brightgreen.svg)]()
