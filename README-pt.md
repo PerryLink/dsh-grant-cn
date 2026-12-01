@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-grant-cn-hero-en-dark.webp">
-  <img src="docs/assets/dsh-grant-cn-hero-en-light.webp" width="100%" alt="dsh-grant-cn: uma solicitação de financiamento chinesa sintética e completa revisada pela lista de 19 itens — 19/19 presentes, atributo de questão científica C, tipo de projeto 其他; o orçamento soma 35 de custos diretos mais 6 indiretos = 41; à direita, o pacote de materiais e a evidência REP v1">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-light.webp" width="100%" alt="dsh-grant-cn: uma solicitação de financiamento chinesa sintética e completa revisada pela lista de 19 itens — 19/19 presentes, atributo de questão científica C, tipo de projeto 其他; o orçamento soma 35 de custos diretos mais 6 indiretos = 41; à direita, o pacote de materiais e a evidência REP v1">
 </picture>
 
 # dsh-grant-cn
@@ -27,8 +27,8 @@
 - **`grant_pack`** — varre um diretório de materiais: texto da solicitação, planilha de orçamento, aprovação de ética, compromisso/declaração, CV e anexos de resultados representativos; os itens ausentes são classificados com orientações; devolve JSON + Markdown.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-grant-cn-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn estrutura: o texto da solicitação ou um caminho do espaço de trabalho passa por 19 verificações de palavras-chave com localizadores de caracteres e orientações, depois pela aritmética e estrutura do orçamento, e então por uma varredura do pacote de materiais apenas por nome de arquivo; as saídas são JSON, Markdown e um registro de evidência REP v1, e a decisão final fica com o solicitante e os revisores">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn estrutura: o texto da solicitação ou um caminho do espaço de trabalho passa por 19 verificações de palavras-chave com localizadores de caracteres e orientações, depois pela aritmética e estrutura do orçamento, e então por uma varredura do pacote de materiais apenas por nome de arquivo; as saídas são JSON, Markdown e um registro de evidência REP v1, e a decisão final fica com o solicitante e os revisores">
 </picture>
 
 *Estrutura: verificação → orçamento → pacote; a lista de 19 itens, o resultado do orçamento e o relatório de materiais são três saídas separadas, e nenhuma é um veredicto de revisão. Os rótulos de token dentro do diagrama são os nomes reais de ferramentas e campos, então a mesma imagem serve aos cinco idiomas.*
@@ -100,7 +100,7 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 ## Avaliação
 
-![dsh-grant-cn: uma execução real dos portões do repositório — a compilação TypeScript, a suíte de 3 arquivos e a checagem da superfície do pacote, tudo offline](docs/assets/dsh-grant-cn-demo.gif)
+![dsh-grant-cn: uma execução real dos portões do repositório — a compilação TypeScript, a suíte de 3 arquivos e a checagem da superfície do pacote, tudo offline](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 
 *Animado: stdout real de `pnpm run build` → `pnpm test` → `pnpm run verify:package` do próprio repositório (fixtures offline, sem rede; reexecutado em 2026-11-21). A suíte passa 20 testes em 3 arquivos.*
 

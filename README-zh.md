@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-grant-cn-hero-zh-dark.webp">
-  <img src="docs/assets/dsh-grant-cn-hero-zh-light.webp" width="100%" alt="dsh-grant-cn 配图：一份合成的完整中文本子通过 19 项起步清单——19/19 命中、科学问题属性 C、项目类型其他；经费预算直接费用 35 加间接费用 6 合计 41；右侧是材料包扫描与 REP v1 证据">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-zh-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-zh-light.webp" width="100%" alt="dsh-grant-cn 配图：一份合成的完整中文本子通过 19 项起步清单——19/19 命中、科学问题属性 C、项目类型其他；经费预算直接费用 35 加间接费用 6 合计 41；右侧是材料包扫描与 REP v1 证据">
 </picture>
 
 # dsh-grant-cn
@@ -27,8 +27,8 @@
 - **`grant_pack`** —— 扫描材料目录：申请书正文、预算表、伦理批件、承诺书/声明、简历、代表性成果附件；缺失项分级 + 建议；输出 JSON + Markdown。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-grant-cn-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn 结构图：本子文本或工作区路径先经过 19 项关键词检查（带字符定位与建议），再做预算算术与结构校验，最后是按文件名只读扫描的材料包；输出 JSON、Markdown 与一条 REP v1 证据，最终判断仍由申请人与评审做出">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn 结构图：本子文本或工作区路径先经过 19 项关键词检查（带字符定位与建议），再做预算算术与结构校验，最后是按文件名只读扫描的材料包；输出 JSON、Markdown 与一条 REP v1 证据，最终判断仍由申请人与评审做出">
 </picture>
 
 *结构：检查 → 预算 → 材料包；19 项清单、预算结果与材料报告是三条独立输出，没有一条是评审结论。图内只有工具名与字段名，五语共用同一张结构图。*
@@ -98,7 +98,7 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 ## 评测
 
-![dsh-grant-cn：仓库自身构建与测试门禁的真实运行——TypeScript 构建、3 个测试文件、包面校验，全部离线](docs/assets/dsh-grant-cn-demo.gif)
+![dsh-grant-cn：仓库自身构建与测试门禁的真实运行——TypeScript 构建、3 个测试文件、包面校验，全部离线](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 
 *动图是仓库自身 `pnpm run build` → `pnpm test` → `pnpm run verify:package` 的真实 stdout（离线 fixture、不联网；2026-11-21 复跑）。测试套件共 3 个文件、20 个测试，全部通过。*
 

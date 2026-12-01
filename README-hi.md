@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-grant-cn-hero-en-dark.webp">
-  <img src="docs/assets/dsh-grant-cn-hero-en-light.webp" width="100%" alt="dsh-grant-cn: 19-आइटम स्टार्टर चेकलिस्ट से जाँची गई एक पूर्ण संश्लेषित चीनी अनुदान आवेदन — 19/19 मौजूद, विज्ञान-प्रश्न गुण C, प्रोजेक्ट प्रकार 其他; बजट में प्रत्यक्ष 35 और अप्रत्यक्ष 6 का कुल 41; दाईं ओर सामग्री पैक और REP v1 एविडेंस">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-light.webp" width="100%" alt="dsh-grant-cn: 19-आइटम स्टार्टर चेकलिस्ट से जाँची गई एक पूर्ण संश्लेषित चीनी अनुदान आवेदन — 19/19 मौजूद, विज्ञान-प्रश्न गुण C, प्रोजेक्ट प्रकार 其他; बजट में प्रत्यक्ष 35 और अप्रत्यक्ष 6 का कुल 41; दाईं ओर सामग्री पैक और REP v1 एविडेंस">
 </picture>
 
 # dsh-grant-cn
@@ -27,8 +27,8 @@
 - **`grant_pack`** — सामग्री निर्देशिका स्कैन करता है: आवेदन पाठ, बजट शीट, नैतिकता अनुमोदन, प्रतिबद्धता/घोषणा, CV, प्रतिनिधि-परिणाम अनुलग्नक; अनुपस्थित आइटम सलाह के साथ वर्गीकृत होते हैं; JSON + Markdown लौटाता है।
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-grant-cn-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn संरचना: आवेदन पाठ या कार्यक्षेत्र पथ पहले 19 कीवर्ड जाँचों से गुजरता है (कैरेक्टर लोकेटर और सलाह के साथ), फिर बजट गणित और संरचना सत्यापन से, और अंत में केवल फ़ाइल नाम से सामग्री-पैक स्कैन से; आउटपुट JSON, Markdown और एक REP v1 एविडेंस रिकॉर्ड हैं, और अंतिम निर्णय आवेदक और समीक्षकों के पास रहता है">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn संरचना: आवेदन पाठ या कार्यक्षेत्र पथ पहले 19 कीवर्ड जाँचों से गुजरता है (कैरेक्टर लोकेटर और सलाह के साथ), फिर बजट गणित और संरचना सत्यापन से, और अंत में केवल फ़ाइल नाम से सामग्री-पैक स्कैन से; आउटपुट JSON, Markdown और एक REP v1 एविडेंस रिकॉर्ड हैं, और अंतिम निर्णय आवेदक और समीक्षकों के पास रहता है">
 </picture>
 
 *संरचना: जाँच → बजट → पैक; 19-आइटम चेकलिस्ट, बजट परिणाम और सामग्री रिपोर्ट तीन अलग आउटपुट हैं, और उनमें से कोई भी समीक्षा निर्णय नहीं है। डायग्राम के अंदर टोकन लेबल असली टूल और फ़ील्ड के नाम हैं, इसलिए एक ही चित्र पाँचों भाषाओं के लिए काम आता है।*
@@ -100,7 +100,7 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 ## मूल्यांकन
 
-![dsh-grant-cn: रिपॉज़िटरी के गेटों का एक वास्तविक रन — TypeScript बिल्ड, 3 फ़ाइलों की टेस्ट सूट और पैकेज-सतह जाँच, सब ऑफ़लाइन](docs/assets/dsh-grant-cn-demo.gif)
+![dsh-grant-cn: रिपॉज़िटरी के गेटों का एक वास्तविक रन — TypeScript बिल्ड, 3 फ़ाइलों की टेस्ट सूट और पैकेज-सतह जाँच, सब ऑफ़लाइन](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 
 *एनिमेटेड: रिपॉज़िटरी के अपने `pnpm run build` → `pnpm test` → `pnpm run verify:package` का वास्तविक stdout (ऑफ़लाइन fixture, कोई नेटवर्क नहीं; 2026-11-21 को पुनः चलाया गया)। सूट 3 फ़ाइलों में 20 परीक्षण पास करता है।*
 
