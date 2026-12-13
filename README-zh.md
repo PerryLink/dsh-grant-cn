@@ -100,6 +100,8 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 ![dsh-grant-cn：仓库自身构建与测试门禁的真实运行——TypeScript 构建、3 个测试文件、包面校验，全部离线](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 
+*示意渲染（Illustrative mockup）：由真实命令输出渲染的示意帧，不是真实截图。*
+
 *动图是仓库自身 `pnpm run build` → `pnpm test` → `pnpm run verify:package` 的真实 stdout（离线 fixture、不联网；2026-11-21 复跑）。测试套件共 3 个文件、20 个测试，全部通过。*
 
 **20 个测试**：中文编号章节切分、完整本子 19/19、空本子缺失与属性提示、四类属性与项目类型识别（含优青/杰青的优先匹配）、预算（一致通过、合计不一致、负数、未知科目、重复科目、空预算、无测算依据、非法金额不污染合计）、runtime（合法 REP 记录、文件读取、越界/二进制/超限拒绝含读取前字节上限、预算字段校验）、材料包扫描与导出、工具 schema 与失败分支、包契约。

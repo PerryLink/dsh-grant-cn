@@ -7,7 +7,7 @@
 
 # dsh-grant-cn
 
-当前版本 `0.1.9`。
+当前版本 `0.1.10`。
 
 **Before you submit: is the checklist complete, is the budget arithmetic right, and is the materials pack actually assembled?**
 
@@ -103,6 +103,8 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 ## Evaluation
 
 ![dsh-grant-cn: a real run of the repository gates — the TypeScript build, the 3-file test suite and the package-surface check, all offline](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
+
+*Illustrative mockup — frames rendered from the real command output; not a screenshot.*
 
 *Animated: real stdout of the repository's own `pnpm run build` → `pnpm test` → `pnpm run verify:package` (offline fixtures, no network; re-run 2026-11-21). The suite passes 20 tests across 3 files.*
 

@@ -100,7 +100,7 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 ## Evaluación
 
-![dsh-grant-cn: una ejecución real de las puertas del repositorio — la compilación TypeScript, la suite de 3 archivos y la comprobación de la superficie del paquete, todo sin conexión](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
+![dsh-grant-cn: una mockup ilustrativo (salida real renderizada) de las puertas del repositorio — la compilación TypeScript, la suite de 3 archivos y la comprobación de la superficie del paquete, todo sin conexión](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 
 *Animado: stdout real de `pnpm run build` → `pnpm test` → `pnpm run verify:package` del propio repositorio (fixtures sin conexión, sin red; reejecutado el 2026-11-21). La suite pasa 20 pruebas en 3 archivos.*
 
