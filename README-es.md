@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-light.webp" width="100%" alt="dsh-grant-cn: una solicitud de subvención china sintética y completa revisada con la lista de 19 elementos — 19/19 presentes, atributo de cuestión científica C, tipo de proyecto 其他; el presupuesto suma 35 de costes directos más 6 indirectos = 41; a la derecha, el paquete de materiales y la evidencia REP v1">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="Tarjeta real del resultado de dsh-grant-cn: la llamada grant_check expandida en la interfaz web de DeepSeek Harness, con sus argumentos de entrada y la salida real">
+
+<sub>la lista de 19 elementos acierta 19/19, atributo de cuestión científica C, tipo de proyecto 其他; el mismo turno aprueba la aritmética del presupuesto (directos 35 + indirectos 6 = 41) y escanea un paquete de 4 archivos con 2 problemas.</sub>
 
 # dsh-grant-cn
+
+Versión actual `0.1.13`.
 
 **Antes de enviar: ¿está completa la lista de comprobación, es correcta la aritmética del presupuesto y está realmente montado el paquete de materiales?**
 
@@ -99,6 +100,8 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 - El escaneo de materiales mira solo nombres de archivo y no abre contenidos.
 
 ## Evaluación
+
+El hero del README es ahora una **captura real de la tarjeta de resultado de la herramienta**, `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png`: la salida real de la herramienta se convirtió con `make-session.mjs` en una sesión fixture v4 validada por el host, la renderizó la interfaz web de DSH v0.3.0-rc.1 en un `DSH_HOME` aislado y se capturó con Playwright (2026-12-13; este repositorio no incluye `samples/quickstart`, así que la entrada es la entrada legal mínima construida a partir del esquema de la herramienta y el README, marcada `input_constructed: true` en el spec; tubería de captura: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). Los banners hero antiguos generados, el diagrama de flujo y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos.
 
 ![dsh-grant-cn: una mockup ilustrativo (salida real renderizada) de las puertas del repositorio — la compilación TypeScript, la suite de 3 archivos y la comprobación de la superficie del paquete, todo sin conexión](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 

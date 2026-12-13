@@ -1,0 +1,33 @@
+[
+  {
+    "path": "docs/assets/dsh-grant-cn-tool-card-2026-12-13.png",
+    "kind": "tool-result-card",
+    "alt": "dsh-grant-cn real tool-result card: the grant_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output",
+    "caption": "Real screenshot: the DSH v0.3.0-rc.1 Web UI rendering the grant_check tool result from a fixture session built with the plugin's real output on a constructed synthetic Chinese grant proposal — 19/19 checklist coverage, science-question attribute C, project type 其他, 0 core items missing; the same turn made real grant_budget (35 + 6 = 41) and grant_pack (4 files, 2 issues) calls. Not a mockup.",
+    "real": true,
+    "input_constructed": true,
+    "dsh_version": "dsh-v0.3.0-rc.1",
+    "captured_at": "2026-12-13T14:00:32.256Z",
+    "viewport": "1440x900",
+    "session_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-w/toolview-grant-cn-20261213/session.v4.jsonl",
+    "session_id": "toolview-grant-cn-20261213",
+    "generation_command": "DSH_HOME=<isolated> dsh web --no-open --port <p>  # then node fixtures-w/scripts/capture-real-w.mjs <token-url-file> toolview-grant-cn-20261213 grant_check docs/assets/dsh-grant-cn-tool-card-2026-12-13.png facts.json",
+    "selectors": {
+      "tool_card": "[data-tool=\"grant_check\"]",
+      "card_state_ok": "[data-tool=\"grant_check\"][data-state=\"ok\"]",
+      "expand_turn_process": "button[data-turn-process]",
+      "expand_tool_group": "button[data-process-activity]",
+      "expand_card": "[data-tool=\"grant_check\"] [data-disclosure-row]"
+    },
+    "assertions": [
+      "the fixture session declares 3 real tool calls (grant_check → grant_budget → grant_pack); the capture expands the [data-tool=\"grant_check\"] card",
+      "card data-state == \"ok\"; the turn activity group \"tools\" (\"已调用工具\") is expanded",
+      "card innerText contains \"grant_check\" and the constructed proposal text starting \"# 面向长期照护的社区老年人跌倒风险预测研究\"",
+      "output is the tool's real render() text: \"grant_check：覆盖 19/19（100%）；项目类型 其他；属性 C；核心缺失 0 项\"",
+      "the same fixture session contains the real grant_budget (\"直接 35 + 间接 6 = 41\") and grant_pack (\"materials\") outputs",
+      "zero page errors; viewport 1440x900; PNG ≤ 400 KB"
+    ],
+    "image_sha256": "aa3996fdb1a0ec95f3897950d5e877d60a4f57edf18c961d85c119abfe740621",
+    "image_bytes": 188823
+  }
+]

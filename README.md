@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-light.webp" width="100%" alt="dsh-grant-cn: a complete synthetic Chinese grant proposal checked by the 19-item starter checklist — 19/19 present, science-question attribute C, project type 其他; budget direct 35 plus indirect 6 gives a total of 41; the materials pack and REP v1 evidence on the right">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn real tool-result card: the grant_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output">
+
+<sub>the 19-item starter checklist hits 19/19, science-question attribute C, project type 其他; the same turn passes the budget arithmetic (direct 35 + indirect 6 = 41) and scans a 4-file materials pack with 2 issues.</sub>
 
 # dsh-grant-cn
 
-当前版本 `0.1.10`。
+当前版本 `0.1.13`。
 
 **Before you submit: is the checklist complete, is the budget arithmetic right, and is the materials pack actually assembled?**
 
@@ -101,6 +100,8 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 - The materials scan looks at file names only and does not open contents.
 
 ## Evaluation
+
+The README hero is now a **real tool-result-card screenshot**, `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png`: the tool's genuine output was turned by `make-session.mjs` into a host-validated v4 session fixture, rendered by the DSH v0.3.0-rc.1 Web UI in an isolated `DSH_HOME`, and captured with Playwright (2026-12-13; this repository ships no `samples/quickstart`, so the input is the smallest legal input constructed from the tool schema and README and the spec flags it `input_constructed: true`; capture pipeline: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). The generated older hero, flow and demo images stay in `docs/assets/` for external links.
 
 ![dsh-grant-cn: a real run of the repository gates — the TypeScript build, the 3-file test suite and the package-surface check, all offline](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 

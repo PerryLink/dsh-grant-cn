@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-en-light.webp" width="100%" alt="dsh-grant-cn: 19-आइटम स्टार्टर चेकलिस्ट से जाँची गई एक पूर्ण संश्लेषित चीनी अनुदान आवेदन — 19/19 मौजूद, विज्ञान-प्रश्न गुण C, प्रोजेक्ट प्रकार 其他; बजट में प्रत्यक्ष 35 और अप्रत्यक्ष 6 का कुल 41; दाईं ओर सामग्री पैक और REP v1 एविडेंस">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn का वास्तविक टूल-परिणाम कार्ड: DeepSeek Harness Web UI में grant_check कॉल खुला हुआ, उसके इनपुट आर्ग्युमेंट और टूल का वास्तविक आउटपुट">
+
+<sub>19-आइटम स्टार्टर चेकलिस्ट 19/19 मिलती है, विज्ञान-प्रश्न गुण C, प्रोजेक्ट प्रकार 其他; उसी टर्न में बजट गणित (प्रत्यक्ष 35 + अप्रत्यक्ष 6 = 41) पास होता है और 4 फ़ाइलों वाले पैक में 2 समस्याएँ मिलती हैं।</sub>
 
 # dsh-grant-cn
+
+वर्तमान संस्करण `0.1.13`।
 
 **सबमिट करने से पहले: चेकलिस्ट पूरी है, बजट का गणित सही है, और सामग्री पैक वास्तव में तैयार है?**
 
@@ -99,6 +100,8 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 - सामग्री स्कैन केवल फ़ाइल नाम देखता है और सामग्री नहीं खोलता।
 
 ## मूल्यांकन
+
+README का hero अब **वास्तविक टूल-परिणाम स्क्रीनशॉट** है, `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png`: टूल का वास्तविक आउटपुट `make-session.mjs` से होस्ट द्वारा सत्यापित v4 सत्र fixture बनाया गया, अलग `DSH_HOME` में DSH v0.3.0-rc.1 Web UI ने उसे रेंडर किया और Playwright से स्क्रीनशॉट लिया गया (2026-12-13; इस रिपॉज़िटरी में `samples/quickstart` नहीं है, इसलिए इनपुट टूल स्कीमा और README से बनाया गया न्यूनतम वैध इनपुट है और spec में `input_constructed: true` के रूप में चिह्नित है; कैप्चर पाइपलाइन: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md))। पुराने प्रोग्रामेटिक hero, फ़्लो डायग्राम और डेमो चित्र बाहरी लिंक के लिए `docs/assets/` में बने रहते हैं।
 
 ![dsh-grant-cn: रिपॉज़िटरी के गेटों का एक वास्तविक रन — TypeScript बिल्ड, 3 फ़ाइलों की टेस्ट सूट और पैकेज-सतह जाँच, सब ऑफ़लाइन](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 

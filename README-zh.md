@@ -1,11 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-zh-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-hero-zh-light.webp" width="100%" alt="dsh-grant-cn 配图：一份合成的完整中文本子通过 19 项起步清单——19/19 命中、科学问题属性 C、项目类型其他；经费预算直接费用 35 加间接费用 6 合计 41；右侧是材料包扫描与 REP v1 证据">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn 真实工具结果卡片：DeepSeek Harness Web UI 中 grant_check 工具调用展开后的输入参数与真实输出">
+
+<sub>19 项起步清单命中 19/19、科学问题属性 C、项目类型其他；同一轮预算算术直接 35 + 间接 6 = 41 通过，材料包扫描 4 个文件、2 个问题。</sub>
 
 # dsh-grant-cn
+
+当前版本 `0.1.13`。
 
 **投稿/申报前：本子的检查清单是否齐、预算算术是否对、材料包是否真的打包了？**
 
@@ -97,6 +98,8 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 - 材料包扫描只看文件名，不打开内容。
 
 ## 评测
+
+README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png`：工具的真实输出经 `make-session.mjs` 构造成宿主编校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH v0.3.0-rc.1 Web UI 渲染并用 Playwright 截图（2026-12-13；本仓无 `samples/quickstart`，输入是按工具 schema/README 构造的最小合法输入，spec 中标注 `input_constructed: true`；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用。
 
 ![dsh-grant-cn：仓库自身构建与测试门禁的真实运行——TypeScript 构建、3 个测试文件、包面校验，全部离线](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
 
