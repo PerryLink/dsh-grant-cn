@@ -26,6 +26,8 @@ export interface BudgetRequest {
   readonly total?: number
   /** 允许的科目（默认：设备费、业务费、劳务费、间接费用）。 */
   readonly categories?: readonly string[]
+  /** 作为间接费用的科目名称（默认：间接费用）。 */
+  readonly indirectCategories?: readonly string[]
 }
 
 /** 一条预算检查结果。 */
@@ -59,6 +61,10 @@ const INDIRECT = '间接费用'
  */
 export function checkBudget(request: BudgetRequest): BudgetResult {
   const categories = Array.isArray(request.categories) ? request.categories : DEFAULT_BUDGET_CATEGORIES
+  const indirectCategories = Array.isArray(request.indirectCategories) && request.indirectCategories.length > 0
+    ? request.indirectCategories
+    : [INDIRECT]
+  const isIndirect = (category: string): boolean => indirectCategories.includes(category)
   const checks: BudgetCheck[] = []
   const issues: string[] = []
   const items = (Array.isArray(request.items) ? request.items : []).map(item => ({ ...item }))
@@ -87,8 +93,8 @@ export function checkBudget(request: BudgetRequest): BudgetResult {
   // Invalid (non-finite/negative) amounts are reported above and contribute 0
   // to the totals, so one bad row cannot turn direct/indirect into NaN.
   const amountOf = (item: BudgetItem): number => (typeof item.amount === 'number' && Number.isFinite(item.amount) && item.amount >= 0 ? item.amount : 0)
-  const direct = Number(items.filter(item => item.category !== INDIRECT).reduce((sum, item) => sum + amountOf(item), 0).toFixed(2))
-  const indirect = Number(items.filter(item => item.category === INDIRECT).reduce((sum, item) => sum + amountOf(item), 0).toFixed(2))
+  const direct = Number(items.filter(item => !isIndirect(item.category)).reduce((sum, item) => sum + amountOf(item), 0).toFixed(2))
+  const indirect = Number(items.filter(item => isIndirect(item.category)).reduce((sum, item) => sum + amountOf(item), 0).toFixed(2))
   const total = Number((direct + indirect).toFixed(2))
 
   if (request.totalDirect !== undefined) {
@@ -111,7 +117,7 @@ export function checkBudget(request: BudgetRequest): BudgetResult {
     checks.push({ code: 'total-mismatch', status: 'fail', detail: `总经费 ${request.total} 与直接+间接 ${total} 不一致` })
     issues.push('总经费不一致')
   }
-  if (indirect === 0 && categories.includes(INDIRECT)) {
+  if (indirect === 0 && indirectCategories.some(category => categories.includes(category))) {
     checks.push({ code: 'no-indirect', status: 'warn', detail: '未填间接费用：若依托单位允许，可填 0，但需确认指南要求' })
   }
   if (!items.some(item => typeof item.note === 'string' && item.note.trim() !== '')) {

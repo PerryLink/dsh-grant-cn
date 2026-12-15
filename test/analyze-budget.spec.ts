@@ -107,6 +107,23 @@ describe('预算', () => {
     expect(result.issues).toContain('直接费用合计不一致')
   })
 
+  it('支持自定义间接费用科目', () => {
+    const result = checkBudget({
+      items: [
+        { category: '设备费', amount: 10, note: '设备清单' },
+        { category: '管理费', amount: 5 },
+      ],
+      categories: ['设备费', '管理费'],
+      indirectCategories: ['管理费'],
+      totalDirect: 10,
+      totalIndirect: 5,
+      total: 15,
+    })
+    expect(result.valid).toBe(true)
+    expect(result.direct).toBe(10)
+    expect(result.indirect).toBe(5)
+  })
+
   it('负数、未知科目、重复科目、空预算都被报出', () => {
     const negative = checkBudget({ items: [{ category: '设备费', amount: -1 }] })
     expect(negative.valid).toBe(false)

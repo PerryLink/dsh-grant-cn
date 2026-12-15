@@ -227,6 +227,11 @@ export class GrantRuntime {
         throw new GrantError('INVALID_INPUT', 'categories 必须是非空字符串数组')
       }
     }
+    if (request.indirectCategories !== undefined) {
+      if (!Array.isArray(request.indirectCategories) || request.indirectCategories.some(category => typeof category !== 'string' || category.trim() === '')) {
+        throw new GrantError('INVALID_INPUT', 'indirectCategories 必须是非空字符串数组')
+      }
+    }
     for (const [name, value] of [['totalDirect', request.totalDirect], ['totalIndirect', request.totalIndirect], ['total', request.total]] as const) {
       if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value) || value < 0)) {
         throw new GrantError('INVALID_INPUT', `${name} 必须是非负有限数字`)

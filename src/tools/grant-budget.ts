@@ -36,6 +36,7 @@ export function makeGrantBudgetTool(runtime: GrantRuntime) {
       totalIndirect: { type: 'number', description: '间接费用合计（可选）。' },
       total: { type: 'number', description: '总经费（可选）。' },
       categories: { type: 'array', items: { type: 'string' }, description: '允许的科目列表。' },
+      indirectCategories: { type: 'array', items: { type: 'string' }, description: '作为间接费用的科目名称列表（默认：间接费用）。' },
     },
     output: {
       schema: OUTPUT_SCHEMA,
