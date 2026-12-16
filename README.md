@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn real tool-result card: the grant_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output">
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn historical real tool-result card: the grant_check call in the DeepSeek Harness Web UI showing the 19-item starter run">
 
-<sub>the 19-item starter checklist hits 19/19, science-question attribute C, project type 其他; the same turn passes the budget arithmetic (direct 35 + indirect 6 = 41) and scans a 4-file materials pack with 2 issues.</sub>
+<sub>Historical real screenshot (v0.1.13 capture, DSH v0.3.0-rc.1, 19-item checklist): the `grant_check` tool card with the 19/19 run, attribute C and project type 其他, followed by budget (direct 35 + indirect 6 = 41) and materials (4 files, 2 issues). Not a mockup. The 0.2.0 render is longer and includes missing items and the sealed-record path; the screenshot is kept for continuity.</sub>
 
 # dsh-grant-cn
 
-当前版本 `0.1.14`。
+Current version `0.2.0`.
 
-**Before you submit: is the checklist complete, is the budget arithmetic right, and is the materials pack actually assembled?**
+**Before you submit: is the checklist actually there, is the budget arithmetic right, is the materials pack assembled, and do the numbers agree?**
 
-*A starter checklist for Chinese grant applications (National Natural Science Foundation of China and similar): 19 structure / attribute / declaration checks, budget arithmetic and structure validation, and an application-materials pack scan. A keyword checklist, not a review verdict.*
+*A Chinese grant-application preflight for DeepSeek Harness: a 26-item starter checklist, section-aware analysis, budget arithmetic and text parsing, recursive materials scanning, `.doc/.docx` text conversion through the optional DSH Office kit, cross-document checks, a combined sealed self-check report, and optional skill / `/grant` command / Web tool-result cards. A keyword and structure checklist, not a review verdict.*
 
 [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -23,58 +23,109 @@
 
 ## What it does
 
-- **`grant_check`** — checks 19 items: project title, abstract, **science-question attribute A/B/C/D**, rationale, objectives, research content, research plan, technical route, innovation, feasibility, research foundation, working conditions, applicant/team, budget, budget basis, ethics, data sharing, quota, references. A hit carries a character locator; a missing item carries advice. It also reports coverage, core missing items, the detected attributes and the project type (青年/面上/重点/优青/杰青/other — metadata only).
-- **`grant_budget`** — checks that categories are on the allow list, amounts are non-negative, no category is duplicated, the direct / indirect / total sums match the item amounts, and at least one budget basis is given. Default categories: **设备费 equipment, 业务费 operations, 劳务费 labour, 间接费用 indirect** — the three direct-cost categories NSFC has used since 2021 plus indirect costs; `categories` can override them.
-- **`grant_pack`** — scans a materials directory: application text, budget sheet, ethics approval, commitment/declaration, CV, representative-output attachments; missing items are graded with advice; returns JSON + Markdown.
+- **`grant_check`** — checks 26 items in the built-in starter pack: project title, abstract, **science-question attribute A/B/C/D**, rationale, objectives, research content, research plan, technical route, innovation, feasibility, research foundation, working conditions, applicant/team, budget, budget basis, ethics, data sharing, quota, references, plus the key scientific question, annual plan, expected results, ongoing/completed projects, cooperating units and application code. It reports section-heading vs body matches, coverage, core missing items, attributes, project type and warnings for placeholders, duplicate headings and short/over-long sections. A hit carries a character locator; a missing item carries advice. It writes a sealed REP v1 record with character and quote anchors. Accepts `.md/.txt`; `.doc/.docx` when the Office kit is mounted; PDFs stay external (`dsh-doc-anchor`).
+- **`grant_budget`** — checks categories, non-negative amounts, duplicates, direct/indirect/total arithmetic, per-item budget basis, and a lump-sum mode. It accepts structured items, budget text (a Markdown/pipe table or lines such as `设备费：35 万元`) or a workspace file. Categories and optional indirect-ratio limits are caller-supplied; a dated `policy` object is the recommended carrier. Default categories: **设备费 equipment, 业务费 operations, 劳务费 labour, 间接费用 indirect**.
+- **`grant_pack`** — scans a materials directory recursively with explicit entry/depth limits: application text, budget sheet, ethics approval, commitment/declaration, CV, cooperation agreements, representative-output attachments. Empty rules are graded with advice; each file can match multiple kinds; optional SHA-256 per file; JSON + Markdown exports.
+- **`grant_report`** — combines check, optional budget and optional materials into one sealed self-check report, with Markdown, JSON and SARIF exports and the sealed REP record.
+- **`grant_crosscheck`** — compares budget numbers stated in the proposal with a budget result, and warns when a budget was validated but is missing from the materials pack.
+- **`grant_eligibility`** — lists facts to confirm (age, title, degree, institution, project type, active projects, applications this year, restricted status, cooperating units, employment status). It accepts a dated question policy; it never decides eligibility or quota.
+- **Optional surfaces** — a runtime `grant-cn` skill, a `/grant` command and Web tool-result cards. DSH 0.3.0-rc.3 Chat mode limits model tools to Web search and fetch; use Standard or PTC for the grant tools.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-dark.svg">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn structure: proposal text or a workspace path goes through 19 keyword checks with character locators and advice, then budget arithmetic and structure checks, then a file-name-only materials-pack scan; the outputs are JSON, Markdown and a REP v1 evidence record, and the final call stays with the applicant and the reviewers">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn structure: proposal text or a workspace path goes through 26 checklist items with locators and advice, then budget arithmetic and text parsing, then a recursive materials-pack scan; the outputs are JSON, Markdown, SARIF and a sealed REP record, and the final call stays with the applicant and the reviewers">
 </picture>
 
-*Structure: check → budget → pack; the 19-item checklist, the budget result and the materials report are three separate outputs, and none of them is a review verdict. The token labels inside the diagram are the real tool and field names, so the same picture serves all five languages.*
+*Structure: check → budget → pack; the 26-item starter checklist, the budget result and the materials report are separate outputs, while `grant_report` combines them into one sealed self-check report. None is a review verdict. The token labels inside the diagram are the real tool and field names, so the same picture serves all five languages.*
 
 ## What it does not do
 
-- **No review judgement.** A keyword hit ≠ an adequate argument; a different wording can be missed. The output does not predict "will it be funded".
-- **No policy numbers built in.** Indirect-cost ratios, quota rules and age/title eligibility follow the current year guide; the plugin does not hard-code them — `grant_budget` checks arithmetic and structure only.
-- **No docx/pdf parsing.** Convert to `.md`/`.txt` first; for PDFs, extract the text with `dsh-doc-anchor`.
-- **No upload, no conversion, no renaming.** The materials pack is scanned read-only.
-- **No replacement for the official template.** The 19 items are a starter checklist, not the NSFC review form.
+- **No review judgement.** A keyword or heading hit ≠ an adequate argument; a different wording can be missed. The output does not predict "will it be funded".
+- **No bundled policy numbers.** Indirect-cost ratios, quota rules and age/title eligibility are not encoded. `grant_budget` checks arithmetic and structure; ratio limits are caller-supplied (a dated policy is recommended). `grant_eligibility` only asks for facts. The starter pack's abstract/section-length limits are heuristic fields carried by the pack and can be overridden.
+- **No PDF parsing.** Use `dsh-doc-anchor` to extract PDF text. Word needs the optional DSH Office kit or a conversion to `.md`/`.txt`.
+- **No upload, no remote workspace.** Everything is read locally; a Session bound to a remote execution host fails loudly instead of reading a local path. The optional Office kit conversion is local and temporary.
+- **No replacement for the official template.** The 26 items are a starter checklist, not the NSFC review form.
+- **No content-level materials judgement, no page/font/figure formatting checks.** The materials scan classifies by file name, can recurse and hash, but does not read a document to decide whether it is adequate.
 
 ## Checklist items and severities
 
-Core items (missing = warning): project title, abstract, science-question attribute, rationale, objectives, research content, research plan, technical route, innovation, feasibility, research foundation, budget, budget basis.
+Core (missing = warning): project title, abstract, science-question attribute, rationale, objectives, research content, research plan, technical route, innovation, feasibility, research foundation, budget, budget basis, key scientific question, annual plan, expected results.
 
-Non-core items (missing = info): working conditions, applicant/team, ethics, data sharing, quota, references.
+Non-core (missing = info): working conditions, applicant/team, ethics, data sharing, quota, references, ongoing projects, completed projects, cooperating units, application code.
+
+The default pack is `nsfc-starter@grant-cn/v0.2.0`; it carries `asOf`, a source note, `abstractMaxChars` and `minSectionChars` limits, and a content fingerprint that is included in evidence identity. A custom JSON pack can override items, scheme filters and limits.
 
 ## Tools
 
 ### `grant_check`
 
-`{ text? | path?, persist? }` → `{ ok, analysis, evidenceId?, recordPath? }`.
+`{ text? | path?, persist?, scheme?, checklist? }` → `{ ok, analysis, evidenceId?, recordPath?, recordHash?, manifestHash? }`.
+
+`analysis` includes sections, findings (with locator, heading/body match, section), attributes, project type, warnings, placeholders, checklist metadata and optional limits. `persist` defaults to the plugin config; a check writes a sealed REP record and verifies it before returning.
 
 ### `grant_budget`
 
-`{ items: [{category, amount, note?}], totalDirect?, totalIndirect?, total?, categories?, indirectCategories? }` → `{ ok, budget }`.
+`{ items? | text? | path?, totalDirect?, totalIndirect?, total?, categories?, indirectCategories?, fundingMode?, policy?, unit? }` → `{ ok, budget }`.
 
-`budget.valid` means only that there is no fail-level issue.
+`budget.valid` means only that there is no fail-level issue. `policy` is `{ asOf, source?, indirectRatioMaxPercent?, indirectRatioMinPercent? }`; `asOf` is required.
 
 ### `grant_pack`
 
-`{ path? }` → `{ ok, materials, exports: {json, markdown} }`.
+`{ path?, maxEntries?, depth?, hash? }` → `{ ok, materials, exports: { json, markdown } }`.
+
+`depth` is the maximum directory levels below the root (0 scans only the root); `maxEntries` bounds the visit count; `hash` computes SHA-256 per file.
+
+### `grant_report`
+
+`{ text? | path?, persist?, scheme?, checklist?, budget?, materials? }` → `{ ok, analysis, budget?, materials?, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`.
+
+`budget` uses the same JSON shape as `grant_budget`; `materials` is a directory path. `grant_report` writes its files under `<root>/exports/grant-report-<id>/`.
+
+### `grant_crosscheck`
+
+`{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`.
+
+It only compares explicit budget numbers it can extract (total/direct/indirect, with units); if none are found it says so. It can also report that a budget was checked but no budget file is in the materials pack.
+
+### `grant_eligibility`
+
+`{ facts?, policy? }` → `{ ok, questions, answered, required, unansweredRequired, policy?, note }`.
+
+`facts` is a field-value object. `policy` is a dated question pack: `{ asOf, source?, id?, version?, questions: [{ id, field, question, required? }] }`. The result is a questionnaire, never an eligibility verdict.
+
+### Optional `/grant` command
+
+```text
+/grant check <path>
+/grant budget <path>
+/grant pack [dir]
+/grant report <path> [budget-path] [materials-dir]
+/grant help
+```
+
+It runs without a model turn and is available only when the profile mounts `ctx.commands`.
+
+### Verifying a sealed record
+
+```sh
+dsh-rep-verify <record.rep.json> --objects <REP store>/objects
+```
+
+When the plugin uses its local store, `<REP store>` is `<root>/store`. When `ctx.researchEvidence` is mounted, the objects live in that service's store. The check emits character anchors with quotes, so the verifier can also re-locate matched text.
 
 ### Error codes
 
-`INVALID_INPUT` · `NOT_FOUND` · `PATH_ESCAPE` · `NOT_A_FILE` · `NOT_A_DIRECTORY` · `TOO_LARGE` · `UNSUPPORTED_FILE` · `STORE_ERROR`
+`INVALID_INPUT` · `NOT_FOUND` · `PATH_ESCAPE` · `NOT_A_FILE` · `NOT_A_DIRECTORY` · `TOO_LARGE` · `UNSUPPORTED_FILE` · `INVALID_CHECKLIST` · `CONVERSION_FAILED` · `REMOTE_HOST_UNSUPPORTED` · `PERMISSION_DENIED` · `IO_ERROR` · `STORE_ERROR`
+
+Expected failures are thrown as a `HarnessError` subclass; bad cross-field arguments are `ToolArgsError` (`INVALID_ARGS`).
 
 ## Compatibility & install
 
 | | |
 |---|---|
-| DeepSeek Harness | **`dsh-v0.3.0-rc.1`** (verified 2026-12-12); peer `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` |
-| Node | `^22.19.0 \|\| >=24.9.0` (tested `24.22.1`), ESM only |
-| Peers | `@perrylink/dsh-research-core ^0.1.0`, `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`, `@deepseek-ai/dsh-tools`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
+| DeepSeek Harness | **`dsh-v0.3.0-rc.3`**; the package gate ran with the 0.3.0-rc.3 toolchain and an isolated web-profile install/boot on 2026-12-16. Chat mode hides custom tools; use Standard or PTC. |
+| Node | `^22.19.0 \|\| >=24.9.0` (tested `24.22.3`), ESM only |
+| Peers | `@perrylink/dsh-research-core ^0.1.0`; `@deepseek-ai/dsh-error`; `@deepseek-ai/dsh-tools`; `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`; `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
 | Runtime dependencies | **zero** |
 
 ```sh
@@ -87,38 +138,39 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | `false` mounts nothing |
-| `root` | `.grant-cn` | store, records and export root |
-| `workspaceRoot` | `process.cwd()` | paths must stay inside it |
+| `root` | `.grant-cn` | store, records and export root; a relative value follows the calling Session workspace |
+| `workspaceRoot` | `process.cwd()` | fallback when no Session working directory is available (tests and library callers) |
 | `maxChars` | `1000000` | character cap (over the cap fails, never truncates) |
-| `persist` | `true` | whether to write REP evidence and records |
+| `persist` | `true` | whether checks write REP evidence and sealed records |
+| `checklist` | `` | optional checklist pack JSON path, relative to the calling workspace |
+| `packMaxEntries` | `2000` | maximum files one materials scan visits |
+| `packMaxDepth` | `2` | maximum directory levels below the materials root |
 
 ## Security boundaries
 
-- The proposal is read-only; writes happen only under `root`.
-- `realpath` containment rejects symlink escapes.
-- docx/pdf are rejected explicitly; over-limit input fails instead of being truncated; files are rejected by byte size before they are read.
-- The materials scan looks at file names only and does not open contents.
+- The proposal is read-only; writes happen only under `root`. A check with `persist: true` stores the proposal text in the REP object store, so keep `root` private and out of version control.
+- `realpath` containment rejects symlink escapes; a Session on a remote execution host is explicitly refused.
+- Over-limit input fails instead of being truncated; files are rejected by byte size before they are read; binary input is rejected.
+- `.doc/.docx` conversion uses the optional DSH Office kit; PDF is rejected here and should be extracted with `dsh-doc-anchor`.
+- The materials scan is read-only; hashing reads file bytes only when requested (and `grant_report` hashes as part of its report).
+- The Web card consumes only persisted, bounded presentation metadata; it performs no I/O.
 
 ## Evaluation
 
-The README hero is now a **real tool-result-card screenshot**, `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png`: the tool's genuine output was turned by `make-session.mjs` into a host-validated v4 session fixture, rendered by the DSH v0.3.0-rc.1 Web UI in an isolated `DSH_HOME`, and captured with Playwright (2026-12-13; this repository ships no `samples/quickstart`, so the input is the smallest legal input constructed from the tool schema and README and the spec flags it `input_constructed: true`; capture pipeline: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). The generated older hero, flow and demo images stay in `docs/assets/` for external links.
+The README hero is the historical real capture documented in `capture.json` and `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png` (v0.1.13 capture, DSH v0.3.0-rc.1). It is kept as a real tool-result screenshot; the 0.2.0 output is richer because missing items and sealed-record paths now reach the model and the card.
 
-![dsh-grant-cn: a real run of the repository gates — the TypeScript build, the 3-file test suite and the package-surface check, all offline](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
-
-*Illustrative mockup — frames rendered from the real command output; not a screenshot.*
-
-*Animated: real stdout of the repository's own `pnpm run build` → `pnpm test` → `pnpm run verify:package` (offline fixtures, no network; re-run 2026-11-21). The suite passes 20 tests across 3 files.*
-
-**20 tests**: splitting Chinese numbered sections, a complete proposal at 19/19, missing items and attribute hints for an empty proposal, the four attributes and project-type detection (including the 优青/杰青 priority match), budget (consistent pass, sum mismatch, negative amount, unknown category, duplicate category, empty budget, no basis, invalid amount not poisoning the totals), runtime (valid REP record, file reading, out-of-workspace / binary / over-limit rejection including the pre-read byte cap, budget field validation), materials-pack scan and exports, tool schemas and failure branches, package contract.
+The suite currently has **40 tests in 6 files** (updates in the test run are authoritative). It covers numbering and `（一）`/`（1）` headings, 26-item coverage, section/body warning paths, checklist packs and scheme filters, budget arithmetic and text parsing, sealed REP records and repeated checks, materials recursion/hash/limits, Office conversion with a fake kit, report exports, cross-document checks, eligibility questions, the `/grant` command, tool error contracts and the package manifest.
 
 No benchmark is claimed: the ground truth is "would a human also call this item missing", which needs an adjudicated corpus; the current evidence is unit fixtures.
 
-## Known limitations (v0.1)
+## Known limitations (v0.2)
 
-- Chinese keyword detection; English or mixed-language proposals will be missed.
-- Eligibility (age, title, number of concurrent projects, quota rules) and the current year budget ratios are not checked.
-- The materials pack is judged by file name and a single directory level.
+- Chinese keyword/heading detection; English or mixed-language proposals will be missed in part.
+- PDFs are not parsed; Word requires the Office kit or conversion.
+- Eligibility and quota rules are not judged; the tool only asks for facts. Policy numbers are not bundled and must come from the current guide (use a dated policy object).
+- The materials pack is classified by file name; content is not inspected. Cross-file checks only see explicit numeric claims in the text.
 - Figure legibility, fonts, page counts and other formatting requirements are not checked.
+- DSH Chat mode excludes custom model tools; use Standard or PTC.
 
 ## License
 

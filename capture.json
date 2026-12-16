@@ -16,7 +16,7 @@
     "gifSeconds": 4
   },
   "illustrative": true,
-  "illustrativeNote": "Images under docs/assets labelled illustrative are mockups rendered from real command output. The hero image is now a REAL tool-result-card screenshot captured by the toolview pipeline (00-live/fleet-2026-12-13/assets/toolview-capture/README.md): a fixture session built from the tool's real output, rendered by the live DSH v0.3.0-rc.1 Web UI and captured with Playwright. Because these repositories ship no samples/quickstart, the fixture input is a constructed minimal legal input flagged input_constructed: true.",
+  "illustrativeNote": "Images under docs/assets labelled illustrative are mockups rendered from real command output. The hero image is a historical REAL tool-result-card screenshot (v0.1.13, DSH v0.3.0-rc.1) captured by the toolview pipeline (00-live/fleet-2026-12-13/assets/toolview-capture/README.md): a fixture session built from the tool's real output, rendered by the live DSH v0.3.0-rc.1 Web UI and captured with Playwright. Because these repositories ship no samples/quickstart, the fixture input is a constructed minimal legal input flagged input_constructed: true.",
   "realCaptures": [
     {
       "path": "docs/assets/dsh-grant-cn-tool-card-2026-12-13.png",
@@ -54,8 +54,8 @@
       "image_sha256": "aa3996fdb1a0ec95f3897950d5e877d60a4f57edf18c961d85c119abfe740621",
       "image_bytes": 188823,
       "version": "0.1.13",
-      "alt": "dsh-grant-cn real tool-result card: the grant_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output",
-      "caption": "Real screenshot: the DSH v0.3.0-rc.1 Web UI rendering the grant_check tool result from a fixture session built with the plugin's real output on a constructed synthetic Chinese grant proposal — 19/19 checklist coverage, science-question attribute C, project type 其他, 0 core items missing; the same turn made real grant_budget (35 + 6 = 41) and grant_pack (4 files, 2 issues) calls. Not a mockup."
+      "alt": "dsh-grant-cn historical real tool-result card (v0.1.13 capture, DSH v0.3.0-rc.1): the grant_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output",
+      "caption": "Historical real screenshot (v0.1.13 capture, DSH v0.3.0-rc.1): the Web UI rendering the grant_check tool result from a fixture session built with the plugin's real output on a constructed synthetic Chinese grant proposal — 19/19 checklist coverage, science-question attribute C, project type 其他, 0 core items missing; the same turn made real grant_budget (35 + 6 = 41) and grant_pack (4 files, 2 issues) calls. Not a mockup."
     }
   ],
   "heroRealCapture": "docs/assets/dsh-grant-cn-tool-card-2026-12-13.png"

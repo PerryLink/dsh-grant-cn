@@ -1,46 +1,117 @@
 /**
- * `dsh-grant-cn` — 中文基金本子检查：结构/属性/预算/材料包。
+ * `dsh-grant-cn` — Chinese grant-application preflight checks.
  *
- * 三个工具：grant_check、grant_budget、grant_pack。关键词清单，不是评审结论。
+ * Tools: grant_check, grant_budget, grant_pack and grant_report. Optional
+ * surfaces: a runtime skill, a `/grant` command and a Web tool-result card.
+ * The built-in checklist is a starter checklist, not a review verdict.
  *
  * Function plugin — no default export.
  * @module dsh-grant-cn
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { Config, resolveConfig, type Config as ConfigShape } from './config.ts'
-import { GrantRuntime, type EvidencePort } from './runtime.ts'
+import { GrantRuntime, type EvidencePort, type OfficeKitPort } from './runtime.ts'
+import { runtimeForAgent } from './session.ts'
+import { registerGrantSkill, type SkillRegistryLike } from './skill.ts'
+import { registerGrantCommands, type CommandRegistryLike } from './commands.ts'
 import { makeGrantBudgetTool } from './tools/grant-budget.ts'
 import { makeGrantCheckTool } from './tools/grant-check.ts'
+import { makeGrantCrosscheckTool } from './tools/grant-crosscheck.ts'
+import { makeGrantEligibilityTool } from './tools/grant-eligibility.ts'
 import { makeGrantPackTool } from './tools/grant-pack.ts'
+import { makeGrantReportTool } from './tools/grant-report.ts'
 
 /** Cordis plugin name. */
 export const name = 'grant-cn'
 
-/** The tool registry is required; the REP service is optional. */
+/** The tool registry is required; REP, Office, skills and commands are optional. */
 export const inject = ['tools']
 
 export { Config, resolveConfig }
 export type { ConfigShape }
 export type { ResolvedConfig } from './config.ts'
 export { VERSION } from './version.ts'
-export { CHECKLIST_VERSION, GRANT_ITEMS, SCIENCE_ATTRIBUTES, SCHEMES, itemOf } from './checklist.ts'
-export type { GrantItem, Scheme, ScienceAttribute } from './checklist.ts'
+export {
+  CHECKLIST_VERSION,
+  DEFAULT_CHECKLIST,
+  GRANT_ITEMS,
+  SCIENCE_ATTRIBUTES,
+  SCHEMES,
+  checklistFingerprint,
+  isScheme,
+  itemOf,
+  itemsForScheme,
+  parseChecklistJson,
+  parseChecklistPack,
+} from './checklist.ts'
+export type {
+  ChecklistLimits,
+  ChecklistPack,
+  ChecklistPackInput,
+  ChecklistPatternSpec,
+  GrantItem,
+  Scheme,
+  ScienceAttribute,
+} from './checklist.ts'
 export { analyzeGrant, detectAttributes, detectScheme, splitSections } from './analyze.ts'
-export type { GrantAnalysis, GrantFinding, GrantSection } from './analyze.ts'
+export type {
+  GrantAnalysis,
+  GrantAnalysisOptions,
+  GrantChecklistInfo,
+  GrantFinding,
+  GrantSection,
+  PlaceholderMatch,
+} from './analyze.ts'
 export { DEFAULT_BUDGET_CATEGORIES, checkBudget } from './budget.ts'
-export type { BudgetCheck, BudgetItem, BudgetRequest, BudgetResult } from './budget.ts'
+export type { BudgetCheck, BudgetItem, BudgetPolicy, BudgetRequest, BudgetResult } from './budget.ts'
+export { parseBudgetText } from './budget-parse.ts'
+export type { ParsedBudget } from './budget-parse.ts'
 export { scanMaterials } from './pack.ts'
-export type { MaterialEntry, MaterialIssue, MaterialKind, MaterialReport } from './pack.ts'
-export { renderAnalysisMarkdown, renderBudgetMarkdown, renderMaterialsMarkdown, renderSarif } from './report.ts'
-export { GrantError, GrantRuntime } from './runtime.ts'
-export type { EvidencePort, GrantCheckRequest, GrantCheckResult, GrantErrorCode, GrantRuntimeOptions } from './runtime.ts'
+export type { MaterialEntry, MaterialIssue, MaterialKind, MaterialReport, MaterialScanOptions } from './pack.ts'
+export {
+  renderAnalysisMarkdown,
+  renderBudgetMarkdown,
+  renderGrantReportMarkdown,
+  renderMaterialsMarkdown,
+  renderSarif,
+} from './report.ts'
+export { GrantError } from './errors.ts'
+export type { GrantErrorCode } from './errors.ts'
+export { GrantRuntime } from './runtime.ts'
+export type {
+  EvidencePort,
+  GrantBudgetRequest,
+  GrantCheckRequest,
+  GrantCheckResult,
+  GrantCrosscheckRequest,
+  GrantCrosscheckResult,
+  GrantReportRequest,
+  GrantReportResult,
+  GrantRuntimeOptions,
+  GrantRuntimeShared,
+  OfficeKitPort,
+} from './runtime.ts'
+export { runtimeForAgent } from './session.ts'
+export type { ServiceReader, WorkingDirectoryLike } from './session.ts'
+export { GRANT_SKILL_CONTENT, GRANT_SKILL_DESCRIPTION, GRANT_SKILL_NAME, registerGrantSkill } from './skill.ts'
+export type { SkillRegistryLike } from './skill.ts'
+export { registerGrantCommands } from './commands.ts'
+export type { CommandRegistryLike } from './commands.ts'
 export { makeGrantCheckTool } from './tools/grant-check.ts'
 export { makeGrantBudgetTool } from './tools/grant-budget.ts'
 export { makeGrantPackTool } from './tools/grant-pack.ts'
+export { makeGrantReportTool } from './tools/grant-report.ts'
+export { makeGrantCrosscheckTool } from './tools/grant-crosscheck.ts'
+export { makeGrantEligibilityTool } from './tools/grant-eligibility.ts'
+export { crossCheck } from './crosscheck.ts'
+export type { CrossCheck } from './crosscheck.ts'
+export { eligibilityQuestions, parseEligibilityPolicy } from './eligibility.ts'
+export type { EligibilityPolicy, EligibilityQuestion, EligibilityQuestionView } from './eligibility.ts'
 
 /**
- * Mount the three tools.
+ * Mount the tools and the optional workflow surfaces.
  * @param ctx - the plugin context (host).
  * @param config - raw plugin config.
  */
@@ -51,12 +122,42 @@ export function apply(ctx: Context, config: ConfigShape): void {
     logger.info('disabled: enabled is false — no tools are mounted')
     return
   }
-  const service = ctx.get('researchEvidence') as EvidencePort | undefined
-  const runtime = new GrantRuntime({ config: resolved, ...(service === undefined ? {} : { service }) })
-  if (service === undefined) {
-    logger.info(`ctx.researchEvidence is not mounted; using a local core store under ${resolved.root}`)
+  const runtime = new GrantRuntime({
+    config: resolved,
+    serviceProvider: () => ctx.get('researchEvidence') as EvidencePort | undefined,
+    officeKitProvider: () => ctx.get('officeKit') as OfficeKitPort | undefined,
+  })
+  if (ctx.get('researchEvidence') === undefined) {
+    logger.info(`ctx.researchEvidence is not mounted yet; local evidence store under ${resolved.root} will be used`)
   }
-  ctx.effect(() => ctx.tools.register(makeGrantCheckTool(runtime)), 'grant-cn: grant_check tool')
-  ctx.effect(() => ctx.tools.register(makeGrantBudgetTool(runtime)), 'grant-cn: grant_budget tool')
-  ctx.effect(() => ctx.tools.register(makeGrantPackTool(runtime)), 'grant-cn: grant_pack tool')
+  const services = { get: (key: string): unknown => ctx.get(key) }
+  const resolve = (exec: ToolRunContext): Promise<GrantRuntime> => runtimeForAgent(runtime, services, exec.agent, exec.signal)
+  ctx.effect(() => ctx.tools.register(makeGrantCheckTool(resolve)), 'grant-cn: grant_check tool')
+  ctx.effect(() => ctx.tools.register(makeGrantBudgetTool(resolve)), 'grant-cn: grant_budget tool')
+  ctx.effect(() => ctx.tools.register(makeGrantPackTool(resolve)), 'grant-cn: grant_pack tool')
+  ctx.effect(() => ctx.tools.register(makeGrantReportTool(resolve)), 'grant-cn: grant_report tool')
+  ctx.effect(() => ctx.tools.register(makeGrantCrosscheckTool(resolve)), 'grant-cn: grant_crosscheck tool')
+  ctx.effect(() => ctx.tools.register(makeGrantEligibilityTool()), 'grant-cn: grant_eligibility tool')
+
+  // Optional model-facing workflow skill. Profiles without a skill registry still mount the tools.
+  ctx.inject(['skills'], (skillCtx) => {
+    const scope = skillCtx as unknown as {
+      readonly skills?: SkillRegistryLike
+      readonly effect?: (callback: () => () => void) => unknown
+    }
+    if (scope.skills === undefined) return
+    const dispose = registerGrantSkill(scope.skills)
+    if (typeof scope.effect === 'function') scope.effect(() => dispose)
+  })
+
+  // Optional human `/grant` command. Profiles without a command registry skip it.
+  ctx.inject(['commands'], (commandCtx) => {
+    const scope = commandCtx as unknown as {
+      readonly commands?: CommandRegistryLike
+      readonly effect?: (callback: () => () => void) => unknown
+    }
+    if (scope.commands === undefined) return
+    const dispose = registerGrantCommands(scope.commands, runtime, services)
+    if (typeof scope.effect === 'function') scope.effect(() => dispose)
+  })
 }

@@ -15,6 +15,15 @@ export interface BudgetItem {
   readonly note?: string
 }
 
+/** Optional dated policy thresholds. */
+export interface BudgetPolicy {
+  /** Date the policy describes; required so a caller cannot treat an undated number as current. */
+  readonly asOf: string
+  readonly source?: string
+  readonly indirectRatioMaxPercent?: number
+  readonly indirectRatioMinPercent?: number
+}
+
 /** 预算检查请求。 */
 export interface BudgetRequest {
   readonly items: readonly BudgetItem[]
@@ -28,6 +37,14 @@ export interface BudgetRequest {
   readonly categories?: readonly string[]
   /** 作为间接费用的科目名称（默认：间接费用）。 */
   readonly indirectCategories?: readonly string[]
+  /** Budget style; lump-sum projects usually do not itemise a budget. */
+  readonly fundingMode?: 'budget' | 'lump-sum'
+  /** Optional upper bound for the indirect share, as a percentage supplied by the caller. */
+  readonly indirectRatioMaxPercent?: number
+  /** Optional lower bound for the indirect share, as a percentage supplied by the caller. */
+  readonly indirectRatioMinPercent?: number
+  /** Optional dated thresholds; raw thresholds on the request still take precedence when both are present. */
+  readonly policy?: BudgetPolicy
 }
 
 /** 一条预算检查结果。 */
@@ -46,6 +63,14 @@ export interface BudgetResult {
   readonly checks: readonly BudgetCheck[]
   readonly issues: readonly string[]
   readonly valid: boolean
+  readonly fundingMode: 'budget' | 'lump-sum'
+  readonly indirectRatioPercent: number
+  /** Unit of the supplied amounts, when the caller stated one. */
+  readonly unit?: string
+  /** Where the amounts came from, when the caller/parser supplied it. */
+  readonly source?: 'items' | 'text' | 'file'
+  /** Dated policy metadata, when supplied. */
+  readonly policy?: { readonly asOf: string; readonly source?: string }
 }
 
 /** 默认科目。 */
@@ -64,14 +89,20 @@ export function checkBudget(request: BudgetRequest): BudgetResult {
   const indirectCategories = Array.isArray(request.indirectCategories) && request.indirectCategories.length > 0
     ? request.indirectCategories
     : [INDIRECT]
+  const fundingMode = request.fundingMode ?? 'budget'
+  if (fundingMode !== 'budget' && fundingMode !== 'lump-sum') throw new TypeError(`fundingMode must be "budget" or "lump-sum", got ${String(fundingMode)}`)
   const isIndirect = (category: string): boolean => indirectCategories.includes(category)
   const checks: BudgetCheck[] = []
   const issues: string[] = []
   const items = (Array.isArray(request.items) ? request.items : []).map(item => ({ ...item }))
 
   if (items.length === 0) {
-    checks.push({ code: 'empty', status: 'fail', detail: '预算没有任何科目' })
-    issues.push('预算为空')
+    if (fundingMode === 'lump-sum') {
+      checks.push({ code: 'empty', status: 'warn', detail: '包干制项目通常不编制分项预算；如无分项表可忽略此项' })
+    } else {
+      checks.push({ code: 'empty', status: 'fail', detail: '预算没有任何科目' })
+      issues.push('预算为空')
+    }
   }
   for (const item of items) {
     if (!categories.includes(item.category)) {
@@ -117,12 +148,54 @@ export function checkBudget(request: BudgetRequest): BudgetResult {
     checks.push({ code: 'total-mismatch', status: 'fail', detail: `总经费 ${request.total} 与直接+间接 ${total} 不一致` })
     issues.push('总经费不一致')
   }
-  if (indirect === 0 && indirectCategories.some(category => categories.includes(category))) {
+  if (fundingMode === 'budget' && indirect === 0 && indirectCategories.some(category => categories.includes(category))) {
     checks.push({ code: 'no-indirect', status: 'warn', detail: '未填间接费用：若依托单位允许，可填 0，但需确认指南要求' })
   }
   if (!items.some(item => typeof item.note === 'string' && item.note.trim() !== '')) {
     checks.push({ code: 'no-basis', status: 'warn', detail: '没有任何科目给出测算依据，评审会追问' })
   }
+  for (const item of items) {
+    if (amountOf(item) > 0 && (typeof item.note !== 'string' || item.note.trim() === '')) {
+      checks.push({ code: 'missing-basis', status: 'warn', detail: `科目“${item.category}”未填测算依据` })
+    }
+  }
+  const indirectRatioPercent = total > 0 ? Number(((indirect / total) * 100).toFixed(2)) : 0
+  const policyMax = request.policy?.indirectRatioMaxPercent
+  const policyMin = request.policy?.indirectRatioMinPercent
+  if (request.policy !== undefined) {
+    if (typeof request.policy.asOf !== 'string' || request.policy.asOf.trim() === '') throw new TypeError('policy.asOf must be a non-empty string')
+    if (request.policy.source !== undefined && typeof request.policy.source !== 'string') throw new TypeError('policy.source must be a string')
+  }
+  const maxPercent = request.indirectRatioMaxPercent ?? policyMax
+  const minPercent = request.indirectRatioMinPercent ?? policyMin
+  if (maxPercent !== undefined) {
+    if (!Number.isFinite(maxPercent) || maxPercent < 0 || maxPercent > 100) throw new TypeError('indirectRatioMaxPercent must be between 0 and 100')
+    if (indirectRatioPercent > maxPercent + 1e-9) {
+      checks.push({ code: 'indirect-ratio-max', status: 'warn', detail: `间接费用占比 ${indirectRatioPercent}% 超过调用方提供的上限 ${maxPercent}%` })
+    }
+  }
+  if (minPercent !== undefined) {
+    if (!Number.isFinite(minPercent) || minPercent < 0 || minPercent > 100) throw new TypeError('indirectRatioMinPercent must be between 0 and 100')
+    if (indirectRatioPercent < minPercent - 1e-9) {
+      checks.push({ code: 'indirect-ratio-min', status: 'warn', detail: `间接费用占比 ${indirectRatioPercent}% 低于调用方提供的下限 ${minPercent}%` })
+    }
+  }
   const valid = !checks.some(check => check.status === 'fail')
-  return { items, direct, indirect, total, checks, issues, valid }
+  return {
+    items,
+    direct,
+    indirect,
+    total,
+    checks,
+    issues,
+    valid,
+    fundingMode,
+    indirectRatioPercent,
+    ...(request.policy === undefined ? {} : {
+      policy: {
+        asOf: request.policy.asOf,
+        ...(request.policy.source === undefined ? {} : { source: request.policy.source }),
+      },
+    }),
+  }
 }

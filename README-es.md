@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="Tarjeta real del resultado de dsh-grant-cn: la llamada grant_check expandida en la interfaz web de DeepSeek Harness, con sus argumentos de entrada y la salida real">
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn tarjeta histórica de resultado real: la llamada grant_check en la interfaz Web de DeepSeek Harness con la ejecución de 19 elementos">
 
-<sub>la lista de 19 elementos acierta 19/19, atributo de cuestión científica C, tipo de proyecto 其他; el mismo turno aprueba la aritmética del presupuesto (directos 35 + indirectos 6 = 41) y escanea un paquete de 4 archivos con 2 problemas.</sub>
+<sub>Captura real histórica (captura v0.1.13, DSH v0.3.0-rc.1, lista de 19 elementos): la tarjeta de `grant_check` con 19/19, atributo C y tipo de proyecto 其他, seguida de presupuesto (directo 35 + indirecto 6 = 41) y materiales (4 archivos, 2 problemas). No es un mockup. La salida 0.2.0 es más larga e incluye los elementos faltantes y la ruta del registro sellado; la captura se conserva por continuidad.</sub>
 
 # dsh-grant-cn
 
-Versión actual `0.1.14`.
+Versión actual `0.2.0`.
 
-**Antes de enviar: ¿está completa la lista de comprobación, es correcta la aritmética del presupuesto y está realmente montado el paquete de materiales?**
+**Antes de enviar: ¿está realmente la lista de comprobación, es correcta la aritmética del presupuesto, está armado el paquete de materiales y coinciden las cifras?**
 
-*Una lista de partida para solicitudes de subvención chinas (Fundación Nacional de Ciencias Naturales de China y similares): 19 comprobaciones de estructura / atributo / declaraciones, validación aritmética y estructural del presupuesto, y un escaneo del paquete de materiales. Una lista de palabras clave, no un veredicto de revisión.*
+*Preflight para solicitudes de financiación en chino en DeepSeek Harness: lista inicial de 26 elementos, análisis con secciones, aritmética y lectura de presupuestos, escaneo recursivo de materiales, conversión `.doc/.docx` mediante el Office kit opcional de DSH, comprobaciones entre documentos, un informe combinado sellado y superficies opcionales de skill, comando `/grant` y tarjetas Web. Es una lista de palabras clave y estructura, no un veredicto de revisión.*
 
-[English](README.md) · [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
+[English](README.md) · [简体中文](README-zh.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24.9-brightgreen.svg)]()
@@ -23,59 +23,110 @@ Versión actual `0.1.14`.
 
 ## Qué hace
 
-- **`grant_check`** — comprueba 19 elementos: título del proyecto, resumen, **atributo de cuestión científica A/B/C/D**, justificación, objetivos, contenido de investigación, plan de investigación, ruta técnica, innovación, viabilidad, base de investigación, condiciones de trabajo, solicitante/equipo, presupuesto, justificación del presupuesto, ética, compartición de datos, cupo y referencias. Un acierto lleva un localizador de caracteres; un elemento ausente lleva un consejo. También informa de la cobertura, los elementos centrales ausentes, los atributos detectados y el tipo de proyecto (青年/面上/重点/优青/杰青/otro — solo metadatos).
-- **`grant_budget`** — comprueba que las categorías estén en la lista permitida, que los importes no sean negativos, que ninguna categoría se repita, que las sumas directa / indirecta / total coincidan con los importes de los elementos y que se dé al menos una base de cálculo. Categorías por defecto: **设备费 equipo, 业务费 operación, 劳务费 mano de obra, 间接费用 indirectos** — las tres categorías de costes directos que la NSFC usa desde 2021 más los costes indirectos; `categories` puede sustituirlas.
-- **`grant_pack`** — escanea un directorio de materiales: texto de la solicitud, hoja de presupuesto, aprobación ética, compromiso/declaración, CV y anexos de resultados representativos; los elementos ausentes se clasifican con consejos; devuelve JSON + Markdown.
+- **`grant_check`** — comprueba 26 elementos: título, resumen, **atributo de pregunta científica A/B/C/D**, justificación, objetivos, contenido, plan, ruta técnica, innovación, viabilidad, base de investigación, condiciones, solicitante/equipo, presupuesto, justificación presupuestaria, ética, datos compartidos, cupo y referencias, además de la pregunta científica clave, el plan anual, los resultados esperados, proyectos en curso/completados, unidades colaboradoras y código de solicitud. Distingue coincidencias en títulos de sección y en el cuerpo; informa cobertura, faltantes críticos, atributos, tipo de proyecto, marcadores, secciones duplicadas y secciones cortas o resúmenes largos. Escribe un registro REP v1 sellado con anclas de carácter y cita. Acepta `.md/.txt`; `.doc/.docx` si el Office kit está montado; los PDF quedan fuera (`dsh-doc-anchor`).
+- **`grant_budget`** — comprueba categorías, importes no negativos, duplicados, aritmética directo/indirecto/total, justificación por elemento y modo de suma global. Acepta `items`, texto de presupuesto (tabla Markdown o líneas como `设备费：35 万元`) o un archivo del espacio de trabajo. Las categorías y los límites opcionales de ratio indirecto los proporciona el llamador; se recomienda un objeto `policy` fechado. Categorías por defecto: **设备费, 业务费, 劳务费, 间接费用**.
+- **`grant_pack`** — escanea recursivamente un directorio de materiales con límites de entradas y profundidad: solicitud, presupuesto, aprobación ética, compromiso/declaración, CV, acuerdos de colaboración y anexos de resultados. Los faltantes se clasifican con sugerencias; un archivo puede tener varios tipos; SHA-256 opcional por archivo; exporta JSON + Markdown.
+- **`grant_report`** — combina la comprobación, el presupuesto opcional y los materiales opcionales en un informe sellado con Markdown, JSON, SARIF y el registro REP.
+- **`grant_crosscheck`** — compara los importes de presupuesto mencionados en el texto con un resultado de presupuesto y avisa si se validó un presupuesto que falta en el paquete de materiales.
+- **`grant_eligibility`** — enumera datos a confirmar (edad, título, grado, institución, tipo de proyecto, proyectos activos, solicitudes del año, restricciones, unidades colaboradoras, situación laboral). Acepta un paquete de preguntas fechado; nunca decide elegibilidad ni cupo.
+- **Superficies opcionales** — skill `grant-cn`, comando `/grant` y tarjetas Web. En DSH 0.3.0-rc.3 el modo Chat limita las herramientas del modelo a búsqueda y descarga web; use Standard o PTC.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-dark.svg">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn estructura: el texto de la solicitud o una ruta del espacio de trabajo pasa por 19 comprobaciones de palabras clave con localizadores de caracteres y consejos, luego por la aritmética y la estructura del presupuesto, y después por un escaneo del paquete de materiales solo por nombre de archivo; las salidas son JSON, Markdown y un registro de evidencia REP v1, y la decisión final queda en el solicitante y los revisores">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="Estructura de dsh-grant-cn: el texto o una ruta del espacio de trabajo pasa por 26 elementos con localizadores y consejos, después por aritmética y lectura de presupuesto, y luego por un escaneo recursivo de materiales; las salidas son JSON, Markdown, SARIF y un registro REP sellado">
 </picture>
 
-*Estructura: comprobación → presupuesto → paquete; la lista de 19 elementos, el resultado del presupuesto y el informe de materiales son tres salidas separadas, y ninguna es un veredicto de revisión. Las etiquetas de token dentro del diagrama son los nombres reales de herramientas y campos, así que la misma imagen sirve para los cinco idiomas.*
+*Estructura: comprobar → presupuesto → paquete; la lista inicial de 26 elementos, el resultado presupuestario y el informe de materiales son salidas separadas; `grant_report` las combina en un informe sellado. Ninguna es un veredicto de revisión. Las etiquetas del diagrama son los nombres reales de herramientas y campos, por lo que sirve para los cinco idiomas.*
 
 ## Qué no hace
 
-- **Sin juicio de revisión.** Un acierto de palabra clave ≠ un argumento adecuado; otra redacción puede pasarse por alto. La salida no predice "¿me lo financiarán?".
-- **Sin cifras de política integradas.** Los ratios de costes indirectos, las reglas de cupo y la elegibilidad por edad/título siguen la guía del año en curso; el plugin no las codifica — `grant_budget` solo comprueba aritmética y estructura.
-- **Sin análisis de docx/pdf.** Convierte primero a `.md`/`.txt`; para PDF, extrae el texto con `dsh-doc-anchor`.
-- **Sin subida, sin conversión, sin renombrado.** El paquete de materiales solo se escanea en modo lectura.
-- **Sin sustituir la plantilla oficial.** Los 19 elementos son una lista de partida, no el formulario de revisión de la NSFC.
+- **No emite juicios de revisión.** Una coincidencia de palabra clave o título ≠ un argumento adecuado; otra redacción puede pasar desapercibida. No predice "si será financiado".
+- **No incorpora números de política.** Los ratios de costes indirectos, las reglas de cupo y la elegibilidad por edad/título no están codificados. `grant_budget` comprueba aritmética y estructura; los límites de ratio los proporciona el llamador (se recomienda una política fechada). `grant_eligibility` solo pide datos. Los límites de resumen/sección del paquete inicial son campos heurísticos del paquete y se pueden sobrescribir.
+- **No analiza PDF.** Use `dsh-doc-anchor` para extraer texto. Word necesita el Office kit opcional o una conversión a `.md`/`.txt`.
+- **No sube nada ni lee espacios de trabajo remotos.** Todo es local; una Session ligada a un host remoto falla explícitamente. La conversión opcional del Office kit es local y temporal.
+- **No sustituye la plantilla oficial.** Los 26 elementos son una lista inicial, no el formulario de revisión del NSFC.
+- **No juzga el contenido de los materiales ni el formato de páginas/fuentes/figuras.** El escaneo clasifica por nombre, puede recursar y calcular hash, pero no lee el documento para decidir si es adecuado.
 
 ## Elementos de la lista y severidades
 
-Elementos centrales (ausente = warning): título del proyecto, resumen, atributo de cuestión científica, justificación, objetivos, contenido de investigación, plan de investigación, ruta técnica, innovación, viabilidad, base de investigación, presupuesto, justificación del presupuesto.
+Críticos (faltante = warning): título, resumen, atributo de pregunta científica, justificación, objetivos, contenido, plan, ruta técnica, innovación, viabilidad, base de investigación, presupuesto, justificación presupuestaria, pregunta científica clave, plan anual, resultados esperados.
 
-Elementos no centrales (ausente = info): condiciones de trabajo, solicitante/equipo, ética, compartición de datos, cupo, referencias.
+No críticos (faltante = info): condiciones de trabajo, solicitante/equipo, ética, datos compartidos, cupo, referencias, proyectos en curso, proyectos completados, unidades colaboradoras, código de solicitud.
+
+El paquete por defecto es `nsfc-starter@grant-cn/v0.2.0`; lleva `asOf`, nota de fuente, límites `abstractMaxChars` y `minSectionChars`, y una huella de contenido incluida en la identidad de la evidencia. Un paquete JSON propio puede sobrescribir elementos, filtros por tipo de proyecto y límites.
 
 ## Herramientas
 
 ### `grant_check`
 
-`{ text? | path?, persist? }` → `{ ok, analysis, evidenceId?, recordPath? }`.
+`{ text? | path?, persist?, scheme?, checklist? }` → `{ ok, analysis, evidenceId?, recordPath?, recordHash?, manifestHash? }`.
+
+`analysis` incluye secciones, hallazgos (localizador, coincidencia en título/cuerpo, sección), atributos, tipo de proyecto, avisos, marcadores, metadatos de la lista y límites opcionales. `persist` usa la configuración del plugin; una comprobación escribe un registro REP sellado y lo verifica antes de devolverlo.
 
 ### `grant_budget`
 
-`{ items: [{category, amount, note?}], totalDirect?, totalIndirect?, total?, categories?, indirectCategories? }` → `{ ok, budget }`.
+`{ items? | text? | path?, totalDirect?, totalIndirect?, total?, categories?, indirectCategories?, fundingMode?, policy?, unit? }` → `{ ok, budget }`.
 
-`budget.valid` solo significa que no hay ningún problema de nivel fail.
+`budget.valid` solo significa que no hay un problema de nivel fail. `policy` es `{ asOf, source?, indirectRatioMaxPercent?, indirectRatioMinPercent? }`; `asOf` es obligatorio.
 
 ### `grant_pack`
 
-`{ path? }` → `{ ok, materials, exports: {json, markdown} }`.
+`{ path?, maxEntries?, depth?, hash? }` → `{ ok, materials, exports: { json, markdown } }`.
+
+`depth` es la profundidad máxima bajo la raíz (0 solo la raíz); `maxEntries` limita las visitas; `hash` calcula SHA-256 por archivo.
+
+### `grant_report`
+
+`{ text? | path?, persist?, scheme?, checklist?, budget?, materials? }` → `{ ok, analysis, budget?, materials?, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`.
+
+`budget` usa la misma forma JSON que `grant_budget`; `materials` es una ruta de directorio. Los archivos se escriben en `<root>/exports/grant-report-<id>/`.
+
+### `grant_crosscheck`
+
+`{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`.
+
+Solo compara cifras explícitas que pueda extraer (total/directo/indirecto con unidad); si no encuentra ninguna, lo dice. También puede avisar de que hay presupuesto validado pero no hay archivo de presupuesto en los materiales.
+
+### `grant_eligibility`
+
+`{ facts?, policy? }` → `{ ok, questions, answered, required, unansweredRequired, policy?, note }`.
+
+`facts` es un objeto campo-valor. `policy` es un paquete de preguntas fechado: `{ asOf, source?, id?, version?, questions: [{ id, field, question, required? }] }`. El resultado es un cuestionario, nunca un veredicto de elegibilidad.
+
+### Comando opcional `/grant`
+
+```text
+/grant check <path>
+/grant budget <path>
+/grant pack [dir]
+/grant report <path> [budget-path] [materials-dir]
+/grant help
+```
+
+Se ejecuta sin un turno del modelo y solo está disponible si el profile monta `ctx.commands`.
+
+### Verificar un registro sellado
+
+```sh
+dsh-rep-verify <record.rep.json> --objects <REP store>/objects
+```
+
+Con el store local, `<REP store>` es `<root>/store`. Con `ctx.researchEvidence` montado, los objetos están en el store de ese servicio. La comprobación emite anclas de carácter con citas, por lo que el verificador también puede relocalizar el texto coincidente.
 
 ### Códigos de error
 
-`INVALID_INPUT` · `NOT_FOUND` · `PATH_ESCAPE` · `NOT_A_FILE` · `NOT_A_DIRECTORY` · `TOO_LARGE` · `UNSUPPORTED_FILE` · `STORE_ERROR`
+`INVALID_INPUT` · `NOT_FOUND` · `PATH_ESCAPE` · `NOT_A_FILE` · `NOT_A_DIRECTORY` · `TOO_LARGE` · `UNSUPPORTED_FILE` · `INVALID_CHECKLIST` · `CONVERSION_FAILED` · `REMOTE_HOST_UNSUPPORTED` · `PERMISSION_DENIED` · `IO_ERROR` · `STORE_ERROR`
+
+Los fallos esperados se lanzan como subclase de `HarnessError`; los argumentos cruzados inválidos usan `ToolArgsError` (`INVALID_ARGS`).
 
 ## Compatibilidad e instalación
 
 | | |
 |---|---|
-| DeepSeek Harness | **`dsh-v0.3.0-rc.1`** (verificado 2026-12-12); peer `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` |
-| Node | `^22.19.0 \|\| >=24.9.0` (probado `24.22.1`), solo ESM |
-| Peers | `@perrylink/dsh-research-core ^0.1.0`, `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`, `@deepseek-ai/dsh-tools`, `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
-| Dependencias en tiempo de ejecución | **cero** |
+| DeepSeek Harness | **`dsh-v0.3.0-rc.3`**; la puerta del paquete se ejecutó con la cadena de herramientas 0.3.0-rc.3 y una instalación/arranque aislado del perfil web el 2026-12-16. El modo Chat oculta herramientas propias; use Standard o PTC. |
+| Node | `^22.19.0 \|\| >=24.9.0` (probado `24.22.3`), solo ESM |
+| Peers | `@perrylink/dsh-research-core ^0.1.0`; `@deepseek-ai/dsh-error`; `@deepseek-ai/dsh-tools`; `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`; `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
+| Dependencias de ejecución | **cero** |
 
 ```sh
 dsh plugin --profile <name> add @perrylink/dsh-research-core dsh-grant-cn
@@ -84,39 +135,42 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 ## Configuración
 
-| Clave | Valor por defecto | Significado |
+| Clave | Por defecto | Significado |
 |---|---|---|
 | `enabled` | `true` | `false` no monta nada |
-| `root` | `.grant-cn` | raíz del almacén, los registros y las exportaciones |
-| `workspaceRoot` | `process.cwd()` | las rutas deben quedarse dentro |
-| `maxChars` | `1000000` | tope de caracteres (por encima falla, nunca trunca) |
-| `persist` | `true` | si se escriben la evidencia REP y los registros |
+| `root` | `.grant-cn` | raíz de store, registros y exportaciones; un valor relativo sigue el espacio de trabajo de la Session |
+| `workspaceRoot` | `process.cwd()` | respaldo cuando no hay directorio de trabajo de Session (pruebas y biblioteca) |
+| `maxChars` | `1000000` | límite de caracteres (si se supera falla, no trunca) |
+| `persist` | `true` | si las comprobaciones escriben evidencia REP y registros sellados |
+| `checklist` | vacío | ruta JSON opcional de lista, relativa al espacio de trabajo |
+| `packMaxEntries` | `2000` | máximo de archivos por escaneo de materiales |
+| `packMaxDepth` | `2` | máximo de niveles de directorio bajo la raíz de materiales |
 
 ## Límites de seguridad
 
-- La solicitud es de solo lectura; las escrituras ocurren solo bajo `root`.
-- La contención por `realpath` rechaza escapes por enlaces simbólicos.
-- docx/pdf se rechazan explícitamente; una entrada fuera de límite falla en lugar de truncarse; los archivos se rechazan por tamaño en bytes antes de leerse.
-- El escaneo de materiales mira solo nombres de archivo y no abre contenidos.
+- La solicitud es de solo lectura; las escrituras ocurren solo bajo `root`. Con `persist: true`, el texto se guarda en el store de objetos REP; mantenga `root` privado y fuera del control de versiones.
+- La contención por `realpath` rechaza escapes por enlaces simbólicos; una Session en un host remoto se rechaza explícitamente.
+- Lo que supera el límite falla en vez de truncarse; los archivos se rechazan por tamaño antes de leerse; la entrada binaria se rechaza.
+- La conversión `.doc/.docx` usa el Office kit opcional de DSH; PDF se rechaza aquí y debe extraerse con `dsh-doc-anchor`.
+- El escaneo de materiales es de solo lectura; solo se calcula hash cuando se pide (y `grant_report` lo hace como parte del informe).
+- La tarjeta Web consume solo metadatos de presentación persistentes y acotados; no realiza E/S.
 
 ## Evaluación
 
-El hero del README es ahora una **captura real de la tarjeta de resultado de la herramienta**, `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png`: la salida real de la herramienta se convirtió con `make-session.mjs` en una sesión fixture v4 validada por el host, la renderizó la interfaz web de DSH v0.3.0-rc.1 en un `DSH_HOME` aislado y se capturó con Playwright (2026-12-13; este repositorio no incluye `samples/quickstart`, así que la entrada es la entrada legal mínima construida a partir del esquema de la herramienta y el README, marcada `input_constructed: true` en el spec; tubería de captura: [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)). Los banners hero antiguos generados, el diagrama de flujo y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos.
+La imagen principal es la captura real histórica registrada en `capture.json` y `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png` (captura v0.1.13, DSH v0.3.0-rc.1). Se conserva como captura real; la salida 0.2.0 es más rica porque los faltantes y la ruta del registro sellado ahora llegan al modelo y a la tarjeta.
 
-![dsh-grant-cn: una mockup ilustrativo (salida real renderizada) de las puertas del repositorio — la compilación TypeScript, la suite de 3 archivos y la comprobación de la superficie del paquete, todo sin conexión](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
+La suite tiene **40 pruebas en 6 archivos** (el resultado de la ejecución es la autoridad). Cubre numeración y títulos `（一）`/`（1）`, cobertura de 26 elementos, avisos de sección/cuerpo, paquetes de lista y filtros por tipo, aritmética y lectura de presupuestos, registros REP sellados y comprobaciones repetidas, recursión/hash/límites de materiales, conversión Office con kit falso, exportaciones del informe, comprobaciones entre documentos, preguntas de elegibilidad, comando `/grant`, contratos de error de herramientas y manifiesto del paquete.
 
-*Animado: stdout real de `pnpm run build` → `pnpm test` → `pnpm run verify:package` del propio repositorio (fixtures sin conexión, sin red; reejecutado el 2026-11-21). La suite pasa 20 pruebas en 3 archivos.*
+No se reclama un benchmark: la verdad de referencia es "¿un humano también diría que falta este elemento?", que requiere un corpus adjudicado; la evidencia actual son fixtures unitarios.
 
-**20 pruebas**: división de secciones numeradas en chino, una solicitud completa con 19/19, elementos ausentes y avisos de atributo para una solicitud vacía, los cuatro atributos y la detección del tipo de proyecto (incluida la coincidencia prioritaria 优青/杰青), presupuesto (pasa consistente, suma que no cuadra, importe negativo, categoría desconocida, categoría duplicada, presupuesto vacío, sin base de cálculo, importe inválido que no envenena los totales), runtime (registro REP válido, lectura de archivos, rechazo fuera del espacio de trabajo / binario / fuera de límite incluido el tope de bytes antes de leer, validación de campos del presupuesto), escaneo del paquete de materiales y exportaciones, esquemas de herramientas y ramas de fallo, contrato del paquete.
+## Limitaciones conocidas (v0.2)
 
-No se declara ningún benchmark: la verdad de referencia es "¿un humano también consideraría ausente este elemento?", lo que requiere un corpus adjudicado; la evidencia actual son fixtures unitarios.
-
-## Limitaciones conocidas (v0.1)
-
-- Detección por palabras clave en chino; las solicitudes en inglés o mixtas se pasarán por alto.
-- No se comprueban la elegibilidad (edad, título, número de proyectos en curso, reglas de cupo) ni los ratios presupuestarios del año en curso.
-- El paquete de materiales se juzga por nombre de archivo y un solo nivel de directorio.
-- No se comprueban la legibilidad de figuras, las fuentes, el número de páginas ni otros requisitos de formato.
+- Detección de palabras clave/títulos en chino; propuestas en inglés o mixtas pueden perderse.
+- Los PDF no se analizan; Word requiere el Office kit o conversión.
+- Las reglas de elegibilidad y cupo no se juzgan; la herramienta solo pide datos. Los números de política no están incluidos y deben venir de la guía vigente (use un objeto de política fechado).
+- El paquete de materiales se clasifica por nombre de archivo; no se inspecciona el contenido. Las comprobaciones entre documentos solo ven cifras explícitas en el texto.
+- No se comprueban legibilidad de figuras, fuentes, número de páginas u otros requisitos de formato.
+- El modo Chat de DSH excluye herramientas de modelo propias; use Standard o PTC.
 
 ## Licencia
 

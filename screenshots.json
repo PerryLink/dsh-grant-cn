@@ -2,8 +2,8 @@
   {
     "path": "docs/assets/dsh-grant-cn-tool-card-2026-12-13.png",
     "kind": "tool-result-card",
-    "alt": "dsh-grant-cn real tool-result card: the grant_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output",
-    "caption": "Real screenshot: the DSH v0.3.0-rc.1 Web UI rendering the grant_check tool result from a fixture session built with the plugin's real output on a constructed synthetic Chinese grant proposal — 19/19 checklist coverage, science-question attribute C, project type 其他, 0 core items missing; the same turn made real grant_budget (35 + 6 = 41) and grant_pack (4 files, 2 issues) calls. Not a mockup.",
+    "alt": "dsh-grant-cn historical real tool-result card (v0.1.13 capture, DSH v0.3.0-rc.1): the grant_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and the tool's real output",
+    "caption": "Historical real screenshot (v0.1.13 capture, DSH v0.3.0-rc.1): the Web UI rendering the grant_check tool result from a fixture session built with the plugin's real output on a constructed synthetic Chinese grant proposal — 19/19 checklist coverage, science-question attribute C, project type 其他, 0 core items missing; the same turn made real grant_budget (35 + 6 = 41) and grant_pack (4 files, 2 issues) calls. Not a mockup.",
     "real": true,
     "input_constructed": true,
     "dsh_version": "dsh-v0.3.0-rc.1",

@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Added
+
+- `grant_report`: combines the checklist, an optional budget check and an optional materials scan into one sealed self-check report with Markdown, JSON and SARIF exports.
+- `grant_crosscheck`: compares explicit budget numbers in the proposal with a budget result and reports a validated budget missing from the materials pack.
+- `grant_eligibility`: collects eligibility/quota facts as questions, with an optional dated question policy; it never returns an eligibility verdict.
+- Default starter checklist expanded to 26 items (key scientific question, annual plan, expected results, ongoing/completed projects, cooperating units and application code); checklist items can be filtered by project type.
+- Checklist packs: JSON `checklist` path with `id`, `version`, `asOf`, `source`, `limits` and a content fingerprint; check evidence identity includes the pack.
+- Section-aware analysis: heading vs body matches, warnings for body-only mentions, placeholder tokens, duplicate headings, short sections and an optional abstract-length limit.
+- `grant_budget` accepts budget text or a workspace file (Markdown tables and `科目：金额 万元` lines), units, per-item basis checks, a lump-sum mode and optional dated `policy` thresholds.
+- `grant_pack` recurses with configurable entry/depth limits, matches multiple material kinds per file and optionally hashes files; `grant_report` records the hashes.
+- Optional `.doc/.docx` text conversion through `ctx.officeKit`; PDF remains external (`dsh-doc-anchor`).
+- Optional runtime `grant-cn` skill, `/grant` command and Web tool-result cards backed by bounded `presentationMeta`.
+- Sealed REP records use `seal()`/`verifyRecord()`, character/quote anchors, checklist fingerprints and artifacts; `dsh-rep-verify` documentation.
+
+### Fixed
+
+- Repeated checks of the same proposal no longer fail with `EVIDENCE_CONFLICT`: timestamps and evidence identity are stable for a given content/version, and plugin/checklist changes produce a new evidence id.
+- Native-mode tool results now include actionable details (missing items and advice, failed budget checks, materials issues) instead of a one-line summary; PTC callers still receive the canonical JSON value.
+- Workspace paths and relative `root` now follow the calling Session's working directory (`ctx.workingDirectory`); a remote execution host is refused explicitly instead of reading a local path.
+- Expected failures are thrown as a `GrantError` (`HarnessError`) subclass; cross-field argument errors use `ToolArgsError`; filesystem and directory-read errors are no longer swallowed or mislabeled.
+- Section parsing honors inline `：`/`:` headings and `（一）`/`（1）` numbering.
+- A file such as `申请书预算表.md` matches both application and budget kinds instead of being classified only as budget.
+
+### Changed
+
+- Target compatibility: `dsh-v0.3.0-rc.3`; development toolchain `@deepseek-ai/dsh-tools@0.3.0-rc.3`, `@deepseek-ai/cordis@4.2.1`, `@deepseek-ai/schemastery@3.20.1`. Added `@deepseek-ai/dsh-error` as a peer.
+- Config additions: `checklist`, `packMaxEntries`, `packMaxDepth`; `root` is resolved per Session workspace when relative.
+- Tool outputs now carry bounded `presentationMeta` for the Web card; error-shaped `{ ok: false }` results were replaced by thrown typed failures.
+- DSH 0.3.0-rc.3 Chat mode has no custom model tools; README documents using Standard/PTC.
+- READMEs in five languages, tests and package verification updated; the historical real hero capture is labelled v0.1.13 / rc.1.
+
 ## [0.1.14] - 2026-12-15
 
 ### Fixed

@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn 真实工具结果卡片：DeepSeek Harness Web UI 中 grant_check 工具调用展开后的输入参数与真实输出">
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-tool-card-2026-12-13.png" width="100%" alt="dsh-grant-cn 历史真实工具结果卡片：DeepSeek Harness Web UI 中 grant_check 工具调用展开后的输入与 19 项运行输出">
 
-<sub>19 项起步清单命中 19/19、科学问题属性 C、项目类型其他；同一轮预算算术直接 35 + 间接 6 = 41 通过，材料包扫描 4 个文件、2 个问题。</sub>
+<sub>历史真实截图（v0.1.13 截取、DSH v0.3.0-rc.1、19 项清单）：`grant_check` 工具卡片显示 19/19、属性 C、项目类型其他，同一轮还有预算（直接 35 + 间接 6 = 41）和材料包（4 个文件、2 个问题）。不是示意图。0.2.0 的 render 更详细，会给出缺失项和密封记录路径；这里保留旧截图用于连续性。</sub>
 
 # dsh-grant-cn
 
-当前版本 `0.1.14`。
+当前版本 `0.2.0`。
 
-**投稿/申报前：本子的检查清单是否齐、预算算术是否对、材料包是否真的打包了？**
+**投稿/申报前：本子的清单是否真的齐、预算算术是否对、材料包是否装好、正文数字与预算是否一致？**
 
-*面向中文基金申请书（国家自然科学基金等）的起步清单：19 项结构/属性/声明检查、预算算术与结构校验、申请材料包扫描。关键词清单，不是评审结论。*
+*面向中文基金申请书（国家自然科学基金等）的提交前检查：26 项起步清单、章节感知分析、预算算术与文本解析、递归材料包扫描、通过可选 DSH Office kit 读取 `.doc/.docx`、跨文件检查、合并密封自查报告，以及可选的 skill、`/grant` 命令与 Web 工具结果卡片。关键词/结构清单，不是评审结论。*
 
 [English](README.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -23,56 +23,109 @@
 
 ## 它做什么
 
-- **`grant_check`** —— 检查 19 项：项目名称、摘要、**科学问题属性 A/B/C/D**、立项依据、研究目标、研究内容、研究方案、技术路线、创新点、可行性、研究基础、工作条件、申请人/团队、经费预算、预算说明、伦理、数据共享、限项、参考文献。命中项带字符定位，缺失项带建议；给出覆盖率、核心缺失项、识别到的属性与项目类型（青年/面上/重点/优青/杰青/其他，仅元数据）。
-- **`grant_budget`** —— 科目是否在允许列表、金额是否非负、是否重复、直接/间接/总经费是否与科目之和一致、是否有测算依据。默认科目：**设备费、业务费、劳务费、间接费用**（2021 年以来 NSFC 直接费用三类 + 间接费用），可用 `categories` 覆盖。
-- **`grant_pack`** —— 扫描材料目录：申请书正文、预算表、伦理批件、承诺书/声明、简历、代表性成果附件；缺失项分级 + 建议；输出 JSON + Markdown。
+- **`grant_check`** —— 默认检查 26 项：项目名称、摘要、**科学问题属性 A/B/C/D**、立项依据、研究目标、研究内容、研究方案、技术路线、创新、可行性、研究基础、工作条件、申请人/团队、经费预算、预算说明、伦理、数据共享、限项、参考文献，以及拟解决的关键科学问题、年度研究计划、预期研究结果、在研/已完成项目、合作单位、申请代码。输出区分“章节标题命中”和“正文提及”，并给出覆盖率、核心缺失项、属性、项目类型、占位符、重复章节和章节过短/摘要超长提醒。命中带字符定位；缺失带建议；写入带字符/引用锚点的密封 REP v1 记录。支持 `.md/.txt`；有 DSH Office kit 时支持 `.doc/.docx`；PDF 仍交给 `dsh-doc-anchor`。
+- **`grant_budget`** —— 检查科目、非负金额、重复、直接/间接/合计算术、逐项测算依据，并支持包干制标记。接受结构化 `items`、预算文本（Markdown/管道表格或“设备费：35 万元”这样的行）或工作区文件。科目和可选的间接费用比例阈值由调用方提供，推荐用带日期的 `policy` 对象携带。默认科目：**设备费、业务费、劳务费、间接费用**。
+- **`grant_pack`** —— 递归扫描材料目录，显式限制文件数与深度：申请书正文、预算表、伦理批件、承诺书/声明、简历、合作协议、代表性成果附件；缺失项分级 + 建议；一个文件可匹配多个类型；可选 SHA-256；输出 JSON + Markdown。
+- **`grant_report`** —— 把清单检查、可选预算和可选材料包合成一份密封自查报告，写出 Markdown、JSON、SARIF 与 REP 记录。
+- **`grant_crosscheck`** —— 比较正文中的经费数字与预算结果；预算已校验但材料包中没有预算表时给出提醒。
+- **`grant_eligibility`** —— 整理需要确认的事实（年龄、职称、学位、依托单位、项目类型、在研项目、本年申请数量、限制情形、合作单位、在职/在站/在读状态）；可接收带日期的政策问题包；不判定资格或限项。
+- **可选能力** —— `grant-cn` runtime skill、`/grant` 命令、Web 工具结果卡片。DSH 0.3.0-rc.3 的 Chat 模式只暴露 Web 搜索/抓取工具；请用 Standard 或 PTC 调用 grant 工具。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-dark.svg">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn 结构图：本子文本或工作区路径先经过 19 项关键词检查（带字符定位与建议），再做预算算术与结构校验，最后是按文件名只读扫描的材料包；输出 JSON、Markdown 与一条 REP v1 证据，最终判断仍由申请人与评审做出">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-flow-v5-light.svg" width="100%" alt="dsh-grant-cn 结构图：本子文本或工作区路径先经过 26 项检查（带定位与建议），再做预算算术和文本解析，最后做递归材料包扫描；输出 JSON、Markdown、SARIF 与密封 REP 记录，最终判断仍由申请人与评审做出">
 </picture>
 
-*结构：检查 → 预算 → 材料包；19 项清单、预算结果与材料报告是三条独立输出，没有一条是评审结论。图内只有工具名与字段名，五语共用同一张结构图。*
+*结构：检查 → 预算 → 材料包；26 项起步清单、预算结果和材料报告是三条独立输出，`grant_report` 可把它们合成一份密封自查报告。没有一条是评审结论。图内只有工具名与字段名，五语共用同一张结构图。*
 
 ## 它不做什么
 
-- **不做评审判断。** 关键词命中 ≠ 论证充分；换一种写法可能漏报。输出不预测“能否中标”。
-- **不内置政策数字。** 间接费用比例、限项规则、年龄/职称资格都按当年指南执行，插件不写死；`grant_budget` 只校验算术与结构。
-- **不解析 docx/pdf。** 转成 `.md`/`.txt` 再检查，PDF 可先用 `dsh-doc-anchor` 抽文本。
-- **不上传、不转换、不改名。** 材料包只读扫描。
-- **不替代官方模板。** 19 项是起步清单，不是基金委评审表。
+- **不做评审判断。** 关键词或章节标题命中 ≠ 论证充分；换一种写法可能漏报。输出不预测“能否中标”。
+- **不内置政策数字。** 间接费用比例、限项规则、年龄/职称资格都不写死；`grant_budget` 只校验算术和结构，比例阈值由调用方提供（推荐用带日期的政策对象）；`grant_eligibility` 只整理事实，不判定资格。起步清单自带的摘要/章节长度限制是清单内的启发式字段，可以覆盖。
+- **不解析 PDF。** PDF 请先用 `dsh-doc-anchor` 抽文本。Word 需要可选的 DSH Office kit，或先转成 `.md/.txt`。
+- **不上传、不读写远程工作区。** 所有操作都在本地；绑定远程执行主机的 Session 会明确失败，而不是静默读本地路径。Office kit 转换是本地、临时的。
+- **不替代官方模板。** 26 项是起步清单，不是基金委评审表。
+- **不判断材料内容合规，也不检查页数/字体/图表排版。** 材料包按文件名分类，可递归和算哈希，但不会读文档内容来评判“写得对不对”。
 
 ## 检查项与严重级别
 
-核心项（缺失为 warning）：项目名称、摘要、科学问题属性、立项依据、研究目标、研究内容、研究方案、技术路线、创新点、可行性、研究基础、经费预算、预算说明。
-非核心项（缺失为 info）：工作条件、申请人/团队、伦理、数据共享、限项、参考文献。
+核心项（缺失为 warning）：项目名称、摘要、科学问题属性、立项依据、研究目标、研究内容、研究方案、技术路线、创新点、可行性、研究基础、经费预算、预算说明、拟解决的关键科学问题、年度研究计划、预期研究结果。
+
+非核心项（缺失为 info）：工作条件、申请人/团队、伦理、数据共享、限项、参考文献、在研项目、完成基金项目、合作单位、申请代码。
+
+默认清单是 `nsfc-starter@grant-cn/v0.2.0`，带 `asOf`、来源说明、摘要/章节长度限制和内容指纹；指纹进入证据身份。可用自定义 JSON 清单包覆盖条目、项目类型过滤和限制。
 
 ## 工具
 
 ### `grant_check`
 
-`{ text? | path?, persist? }` → `{ ok, analysis, evidenceId?, recordPath? }`。
+`{ text? | path?, persist?, scheme?, checklist? }` → `{ ok, analysis, evidenceId?, recordPath?, recordHash?, manifestHash? }`。
+
+`analysis` 含 sections、findings（定位、章节/正文标记、所在章节）、attributes、scheme、warnings、placeholders、checklist 元数据和可选 limits。`persist` 默认取插件配置；检查会写入密封 REP 记录并在返回前验证。
 
 ### `grant_budget`
 
-`{ items: [{category, amount, note?}], totalDirect?, totalIndirect?, total?, categories?, indirectCategories? }` → `{ ok, budget }`。
-`budget.valid` 仅表示无 fail 级问题。
+`{ items? | text? | path?, totalDirect?, totalIndirect?, total?, categories?, indirectCategories?, fundingMode?, policy?, unit? }` → `{ ok, budget }`。
+
+`budget.valid` 只表示没有 fail 级问题。`policy` 形如 `{ asOf, source?, indirectRatioMaxPercent?, indirectRatioMinPercent? }`，其中 `asOf` 必填。
 
 ### `grant_pack`
 
-`{ path? }` → `{ ok, materials, exports: {json, markdown} }`。
+`{ path?, maxEntries?, depth?, hash? }` → `{ ok, materials, exports: { json, markdown } }`。
+
+`depth` 是根目录以下的递归层数（0 只扫根目录）；`maxEntries` 限制访问文件数；`hash` 为每个文件计算 SHA-256。
+
+### `grant_report`
+
+`{ text? | path?, persist?, scheme?, checklist?, budget?, materials? }` → `{ ok, analysis, budget?, materials?, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`。
+
+`budget` 与 `grant_budget` 使用同一 JSON 结构；`materials` 是材料目录路径。报告文件写在 `<root>/exports/grant-report-<id>/`。
+
+### `grant_crosscheck`
+
+`{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`。
+
+只比较能从正文中明确提取的经费数字（总经费/直接费用/间接费用，带单位）；抽不到时会说“未比较”。也可以提示“预算已校验但材料包无预算表”。
+
+### `grant_eligibility`
+
+`{ facts?, policy? }` → `{ ok, questions, answered, required, unansweredRequired, policy?, note }`。
+
+`facts` 是字段到值的对象。`policy` 是带日期的问题包：`{ asOf, source?, id?, version?, questions: [{ id, field, question, required? }] }`。结果只是问题清单，永远不会是资格判定。
+
+### 可选的 `/grant` 命令
+
+```text
+/grant check <path>
+/grant budget <path>
+/grant pack [dir]
+/grant report <path> [budget-path] [materials-dir]
+/grant help
+```
+
+不产生 model turn；只在 profile 挂载了 `ctx.commands` 时可用。
+
+### 验证密封记录
+
+```sh
+dsh-rep-verify <record.rep.json> --objects <REP 存储>/objects
+```
+
+插件使用本地 store 时，`<REP 存储>` 是 `<root>/store`；挂载了 `ctx.researchEvidence` 时，对象在对应服务的 store。检查写出的字符锚点带引用文本，验证器可以重新定位命中文字。
 
 ### 错误码
 
-`INVALID_INPUT` · `NOT_FOUND` · `PATH_ESCAPE` · `NOT_A_FILE` · `NOT_A_DIRECTORY` · `TOO_LARGE` · `UNSUPPORTED_FILE` · `STORE_ERROR`
+`INVALID_INPUT` · `NOT_FOUND` · `PATH_ESCAPE` · `NOT_A_FILE` · `NOT_A_DIRECTORY` · `TOO_LARGE` · `UNSUPPORTED_FILE` · `INVALID_CHECKLIST` · `CONVERSION_FAILED` · `REMOTE_HOST_UNSUPPORTED` · `PERMISSION_DENIED` · `IO_ERROR` · `STORE_ERROR`
+
+预期失败以 `HarnessError` 子类抛出；跨字段参数错误用 `ToolArgsError`（`INVALID_ARGS`）。
 
 ## 兼容性与安装
 
 | | |
 |---|---|
-| DeepSeek Harness | **`dsh-v0.3.0-rc.1`**（2026-12-12 实测）；peer `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` |
-| Node | `^22.19.0 \|\| >=24.9.0`（实测 `24.22.1`），仅 ESM |
-| Peer 依赖 | `@perrylink/dsh-research-core ^0.1.0`、`@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`、`@deepseek-ai/dsh-tools`、`@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
+| DeepSeek Harness | **`dsh-v0.3.0-rc.3`**；2026-12-16 用 0.3.0-rc.3 工具链跑过包级门禁，并在隔离 web profile 中安装、启动验证（客户端模块进入启动图）。Chat 模式隐藏自定义工具，请用 Standard 或 PTC。 |
+| Node | `^22.19.0 \|\| >=24.9.0`（实测 `24.22.3`），仅 ESM |
+| Peer 依赖 | `@perrylink/dsh-research-core ^0.1.0`；`@deepseek-ai/dsh-error`；`@deepseek-ai/dsh-tools`；`@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`；`@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
 | 运行时依赖 | **零** |
 
 ```sh
@@ -85,38 +138,39 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 | 键 | 默认值 | 含义 |
 |---|---|---|
 | `enabled` | `true` | `false` 不挂载 |
-| `root` | `.grant-cn` | 存储、记录、导出根 |
-| `workspaceRoot` | `process.cwd()` | 路径必须落在其内 |
+| `root` | `.grant-cn` | 存储、记录、导出根；相对值跟随调用 Session 的工作区 |
+| `workspaceRoot` | `process.cwd()` | 没有 Session 工作目录时的回退（测试/库调用） |
 | `maxChars` | `1000000` | 字符上限（超限失败，不截断） |
-| `persist` | `true` | 是否写入 REP 证据与记录 |
+| `persist` | `true` | 是否写入 REP 证据与密封记录 |
+| `checklist` | 空 | 可选的清单包 JSON 路径，相对于调用工作区 |
+| `packMaxEntries` | `2000` | 一次材料扫描最多访问的文件数 |
+| `packMaxDepth` | `2` | 材料根目录以下的最大递归层数 |
 
 ## 安全边界
 
-- 本子只读；写入只发生在 `root` 下。
-- `realpath` 路径包含，拒符号链接逃逸。
-- docx/pdf 明确拒绝；超限失败而非截断；文件在读取前先按字节上限拒绝。
-- 材料包扫描只看文件名，不打开内容。
+- 本子只读；写入只发生在 `root` 下。`persist: true` 时本子文本会写入 REP 对象库，请让 `root` 保持私有、不要提交到版本库。
+- `realpath` 路径包含检查拒绝符号链接逃逸；绑定远程执行主机的 Session 被明确拒绝。
+- 超限失败而非截断；读取前先按字节上限拒绝；二进制输入被拒绝。
+- `.doc/.docx` 转换使用可选的 DSH Office kit；PDF 在这里被拒绝，应先用 `dsh-doc-anchor` 抽取。
+- 材料包只读；只有请求（或 `grant_report`）时才读取文件字节计算哈希。
+- Web 卡片只消费已持久化的有界 presentation metadata，不做任何 I/O。
 
 ## 评测
 
-README 的 hero 已换成**真实工具结果截图** `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png`：工具的真实输出经 `make-session.mjs` 构造成宿主编校验通过的 v4 会话 fixture，再由隔离 `DSH_HOME` 中的 DSH v0.3.0-rc.1 Web UI 渲染并用 Playwright 截图（2026-12-13；本仓无 `samples/quickstart`，输入是按工具 schema/README 构造的最小合法输入，spec 中标注 `input_constructed: true`；采集管线见 [`00-live/fleet-2026-12-13/assets/toolview-capture/README.md`](https://github.com/PerryLink/deepseek-community-hub/blob/main/00-live/fleet-2026-12-13/assets/toolview-capture/README.md)）。程序生成的旧 hero、流程图与演示图保留在 `docs/assets/` 供外链使用。
+README 的 hero 是 `capture.json` 记录的历史真实截图（v0.1.13 截取、DSH v0.3.0-rc.1），保留作为真实工具结果截图；0.2.0 的 render 更详细，因为缺失项和密封记录路径现在会进入模型与卡片。
 
-![dsh-grant-cn：仓库自身构建与测试门禁的真实运行——TypeScript 构建、3 个测试文件、包面校验，全部离线](https://raw.githubusercontent.com/PerryLink/dsh-grant-cn/main/docs/assets/dsh-grant-cn-demo.gif)
-
-*示意渲染（Illustrative mockup）：由真实命令输出渲染的示意帧，不是真实截图。*
-
-*动图是仓库自身 `pnpm run build` → `pnpm test` → `pnpm run verify:package` 的真实 stdout（离线 fixture、不联网；2026-11-21 复跑）。测试套件共 3 个文件、20 个测试，全部通过。*
-
-**20 个测试**：中文编号章节切分、完整本子 19/19、空本子缺失与属性提示、四类属性与项目类型识别（含优青/杰青的优先匹配）、预算（一致通过、合计不一致、负数、未知科目、重复科目、空预算、无测算依据、非法金额不污染合计）、runtime（合法 REP 记录、文件读取、越界/二进制/超限拒绝含读取前字节上限、预算字段校验）、材料包扫描与导出、工具 schema 与失败分支、包契约。
+当前测试套件为 **6 个文件、40 个测试**（以测试运行结果为准）。覆盖：中文编号与 `（一）`/`（1）` 标题、26 项完整命中、章节/正文提醒路径、清单包与项目类型过滤、预算算术与文本解析、密封 REP 记录与重复检查、材料递归/哈希/上限、Office 转换（fake kit）、报告导出、跨文件检查、资格问题清单、`/grant` 命令、工具错误契约和包清单。
 
 不声称基准测试结果：真值是“人工是否也认为该条缺失”，需要裁决语料；当前证据是单元 fixture。
 
-## 已知限制（v0.1）
+## 已知限制（v0.2）
 
-- 中文关键词检测；英文/中英混排本子会漏。
-- 不校验资格（年龄、职称、在研项目数、限项规则）与当年指南的预算比例。
-- 材料包按文件名与单层目录判断。
+- 中文关键词/章节检测；英文或中英混排本子会漏掉一部分。
+- PDF 不解析；Word 需要 Office kit 或先转换。
+- 资格与限项规则不判定，只整理事实；政策数字不内置，必须来自当年指南（用带日期的政策对象）。
+- 材料包按文件名分类，不检查内容；跨文件检查只比较正文中明确出现的数字。
 - 不检查图表清晰度、字体、页数等格式要求。
+- DSH Chat 模式不提供自定义模型工具；请用 Standard 或 PTC。
 
 ## 许可
 
