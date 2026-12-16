@@ -5,7 +5,9 @@
 
 import type { GrantAnalysis } from './analyze.ts'
 import type { BudgetResult } from './budget.ts'
+import type { CrossCheck } from './crosscheck.ts'
 import type { MaterialReport } from './pack.ts'
+import type { MaterialRequirementPolicy } from './runtime.ts'
 
 /** Render one proposal check as Markdown. */
 export function renderAnalysisMarkdown(analysis: GrantAnalysis): string {
@@ -96,6 +98,7 @@ export function renderSarif(
   budget: BudgetResult | undefined,
   materials: MaterialReport | undefined,
   version: string,
+  crosschecks?: readonly CrossCheck[],
 ): Record<string, unknown> {
   const results: Array<Record<string, unknown>> = []
   for (const finding of analysis?.findings.filter(item => item.status === 'missing') ?? []) {
@@ -124,6 +127,13 @@ export function renderSarif(
       message: { text: `${issue.detail} — ${issue.suggestion}` },
     })
   }
+  for (const check of crosschecks ?? []) {
+    results.push({
+      ruleId: `grant-cn/crosscheck/${check.code}`,
+      level: check.status === 'warn' ? 'warning' : 'note',
+      message: { text: check.detail },
+    })
+  }
   return {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
     version: '2.1.0',
@@ -136,6 +146,8 @@ export function renderGrantReportMarkdown(input: {
   readonly analysis: GrantAnalysis
   readonly budget?: BudgetResult
   readonly materials?: MaterialReport
+  readonly materialRequirements?: MaterialRequirementPolicy
+  readonly crosschecks?: readonly CrossCheck[]
   readonly evidenceIds?: readonly string[]
 }): string {
   const parts: string[] = [
@@ -143,6 +155,14 @@ export function renderGrantReportMarkdown(input: {
   ]
   if (input.budget !== undefined) parts.push(renderBudgetMarkdown(input.budget))
   if (input.materials !== undefined) parts.push(renderMaterialsMarkdown(input.materials))
+  if (input.materialRequirements !== undefined) {
+    parts.push(`# 材料要求政策\n\n- asOf：${input.materialRequirements.asOf}${input.materialRequirements.source === undefined ? '' : `\n- source：${input.materialRequirements.source}`}${input.materialRequirements.scheme === undefined ? '' : `\n- scheme：${input.materialRequirements.scheme}`}\n- required：${JSON.stringify(input.materialRequirements.required)}\n`)
+  }
+  if (input.crosschecks !== undefined && input.crosschecks.length > 0) {
+    const lines = ['# 跨文件检查', '']
+    for (const check of input.crosschecks) lines.push(`- [${check.status}] ${check.code}：${check.detail}`)
+    parts.push(`${lines.join('\n')}\n`)
+  }
   if (input.evidenceIds !== undefined && input.evidenceIds.length > 0) {
     parts.push(`# 证据\n\n${input.evidenceIds.map(id => `- ${id}`).join('\n')}\n`)
   }

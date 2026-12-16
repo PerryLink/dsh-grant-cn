@@ -7,28 +7,8 @@ import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { GrantAnalysis } from '../analyze.ts'
 import { SCHEMES, type Scheme } from '../checklist.ts'
 import type { GrantCheckRequest } from '../runtime.ts'
+import { ANALYSIS_SCHEMA } from './schemas.ts'
 import { assertExactlyOne, runtimeResolver, type GrantRuntimeSource } from './shared.ts'
-
-const ANALYSIS_SCHEMA = {
-  type: 'object',
-  additionalProperties: true,
-  properties: {
-    sections: { type: 'json', required: true },
-    findings: { type: 'json', required: true },
-    present: { type: 'number', required: true },
-    total: { type: 'number', required: true },
-    coverage: { type: 'number', required: true },
-    coreMissing: { type: 'array', items: { type: 'string' }, required: true },
-    attributes: { type: 'array', items: { type: 'string' }, required: true },
-    scheme: { type: 'string', required: true },
-    wordCount: { type: 'number', required: true },
-    notes: { type: 'array', items: { type: 'string' }, required: true },
-    warnings: { type: 'array', items: { type: 'string' }, required: true },
-    placeholders: { type: 'json', required: true },
-    checklist: { type: 'json', required: true },
-    limits: { type: 'json' },
-  },
-} as const
 
 const OUTPUT_SCHEMA = {
   type: 'object',

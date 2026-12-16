@@ -10,6 +10,7 @@ import { SCHEMES, type Scheme } from '../checklist.ts'
 import type { CrossCheck } from '../crosscheck.ts'
 import type { MaterialReport } from '../pack.ts'
 import type { GrantBudgetRequest, GrantCrosscheckRequest } from '../runtime.ts'
+import { ANALYSIS_SCHEMA, BUDGET_SCHEMA, CROSSCHECK_SCHEMA, MATERIALS_SCHEMA } from './schemas.ts'
 import { assertExactlyOne, runtimeResolver, type GrantRuntimeSource } from './shared.ts'
 
 const OUTPUT_SCHEMA = {
@@ -17,10 +18,10 @@ const OUTPUT_SCHEMA = {
   additionalProperties: false,
   properties: {
     ok: { type: 'boolean', required: true },
-    checks: { type: 'json', required: true },
-    analysis: { type: 'json', required: true },
-    budget: { type: 'json' },
-    materials: { type: 'json' },
+    checks: { type: 'array', items: CROSSCHECK_SCHEMA, required: true },
+    analysis: { ...ANALYSIS_SCHEMA, required: true },
+    budget: BUDGET_SCHEMA,
+    materials: MATERIALS_SCHEMA,
   },
 } as const
 
@@ -42,7 +43,7 @@ function renderCross(value: CrossValue): string {
   if (value.materials !== undefined) {
     lines.push(`材料包：${value.materials.entries.length} 个文件，${value.materials.issues.length} 个问题`)
   }
-  lines.push('只比较可提取的数字与材料是否存在；不是评审结论。')
+  lines.push('只比较可提取的经费数字/项目字段与材料是否存在；不是评审结论。')
   return lines.join('\n')
 }
 
@@ -65,9 +66,9 @@ export function makeGrantCrosscheckTool(source: GrantRuntimeSource) {
   return defineTool({
     name: 'grant_crosscheck',
     description: [
-      '比较中文基金申请书正文中提到的经费数字与预算结果是否一致，并检查预算文件是否出现在材料包中（dsh-grant-cn）。',
+      '比较中文基金申请书正文中提到的经费数字与预算结果是否一致，检查预算文件是否出现在材料包中，并在材料包有可读申请书文本时比较项目名称、申请人与项目类型（dsh-grant-cn）。',
       '',
-      '只做保守的跨文件一致性提示：正文必须出现“总经费/直接费用/间接费用”等带单位的数字才比较；不做项目名称、签字或内容合规判断，也不是评审结论。',
+      '只做保守的跨文件一致性提示：正文必须出现“总经费/直接费用/间接费用”等带单位的数字才比较；项目名称/申请人/类型需要正文和材料包申请书都提供对应字段。不做签字或内容合规判断，也不是评审结论。',
     ].join('\n'),
     parameters: {
       text: { type: 'string', description: '本子全文（与 path 二选一）。' },

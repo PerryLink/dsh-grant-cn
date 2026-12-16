@@ -152,10 +152,12 @@ window.__ModuleLoader__.load({
       }
       if (meta.kind === 'grant-report') {
         const missing = Array.isArray(meta.missing) ? meta.missing : []
+        const crosschecks = Array.isArray(meta.crosschecks) ? meta.crosschecks : []
         return h('div', { 'data-tool': toolName, 'data-state': 'ok', style: { display: 'flex', flexDirection: 'column', gap: 3 } },
           h('div', null,
             `${t('coverage')} ${meta.present}/${meta.total} (${(Number(meta.coverage) * 100).toFixed(0)}%) · ${t('scheme')} ${meta.scheme}`),
           missing.length === 0 ? null : h('div', null, `${t('missing')}：${missing.join('、')}`),
+          crosschecks.length === 0 ? null : h('div', null, crosschecks.map(check => `[${check.status}] ${check.code}`).join('；')),
           meta.recordPath === undefined ? null : h(PathButton, { path: meta.recordPath, label: t('record'), openFile, t }),
           meta.reportPath === undefined ? null : h(PathButton, { path: meta.reportPath, label: t('report'), openFile, t }),
           meta.jsonPath === undefined ? null : h(PathButton, { path: meta.jsonPath, label: t('json'), openFile, t }),

@@ -5,18 +5,9 @@
 
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { MaterialReport } from '../pack.ts'
+import type { MaterialRequirementPolicy } from '../runtime.ts'
+import { MATERIALS_SCHEMA } from './schemas.ts'
 import { runtimeResolver, type GrantRuntimeSource } from './shared.ts'
-
-const MATERIALS_SCHEMA = {
-  type: 'object',
-  additionalProperties: true,
-  properties: {
-    rootId: { type: 'string', required: true },
-    entries: { type: 'json', required: true },
-    issues: { type: 'json', required: true },
-    ready: { type: 'boolean', required: true },
-  },
-} as const
 
 const OUTPUT_SCHEMA = {
   type: 'object',
@@ -91,13 +82,14 @@ export function makeGrantPackTool(source: GrantRuntimeSource) {
     description: [
       '扫描基金申请材料包（dsh-grant-cn）：申请书正文、预算表、伦理批件、承诺书/声明、简历、合作单位协议、代表性成果附件。',
       '',
-      '按文件名分类，可递归（depth）并限制文件数（maxEntries）；只读，不改名、不移动、不转换。缺失项给出级别与建议；输出 JSON + Markdown 到 <root>/exports。hash=true 时为每个文件计算 SHA-256。',
+      '按文件名分类，可递归（depth）并限制文件数（maxEntries）；缺失项给出级别与建议；输出 JSON + Markdown 到 <root>/exports。hash=true 时为每个文件计算 SHA-256。requirements 可传入带日期的材料要求（如按项目类型要求简历/合作协议），只改变缺失项的严重级别。',
     ].join('\n'),
     parameters: {
       path: { type: 'string', description: '工作区相对的材料目录（默认工作区根）。' },
       maxEntries: { type: 'integer', description: '本次扫描最多访问的文件数（1–100000，默认取插件配置）。' },
       depth: { type: 'integer', description: '目录递归深度（0–20，0 只扫描根目录；默认取插件配置）。' },
       hash: { type: 'boolean', description: '是否为每个文件计算 SHA-256（默认 false）。' },
+      requirements: { type: 'json', description: '可选带日期材料要求：{asOf, source?, scheme?, required: {kind: "info"|"warning"|"error"}}；kind 包括 application/budget/ethics/commitment/cv/recommendation/cooperation/attachment。' },
     },
     output: {
       schema: OUTPUT_SCHEMA,
@@ -111,6 +103,7 @@ export function makeGrantPackTool(source: GrantRuntimeSource) {
         ...(args.maxEntries === undefined ? {} : { maxEntries: args.maxEntries }),
         ...(args.depth === undefined ? {} : { depth: args.depth }),
         ...(args.hash === undefined ? {} : { hash: args.hash }),
+        ...(args.requirements === undefined ? {} : { requirements: args.requirements as unknown as MaterialRequirementPolicy }),
       }, exec.signal)
       const { exports, ...materials } = result
       return {

@@ -91,6 +91,7 @@ export type {
   GrantReportResult,
   GrantRuntimeOptions,
   GrantRuntimeShared,
+  MaterialRequirementPolicy,
   OfficeKitPort,
 } from './runtime.ts'
 export { runtimeForAgent } from './session.ts'
@@ -106,7 +107,7 @@ export { makeGrantReportTool } from './tools/grant-report.ts'
 export { makeGrantCrosscheckTool } from './tools/grant-crosscheck.ts'
 export { makeGrantEligibilityTool } from './tools/grant-eligibility.ts'
 export { crossCheck } from './crosscheck.ts'
-export type { CrossCheck } from './crosscheck.ts'
+export type { CrossCheck, CrossCheckOptions } from './crosscheck.ts'
 export { eligibilityQuestions, parseEligibilityPolicy } from './eligibility.ts'
 export type { EligibilityPolicy, EligibilityQuestion, EligibilityQuestionView } from './eligibility.ts'
 

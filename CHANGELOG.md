@@ -6,16 +6,19 @@
 
 ### Added
 
-- `grant_report`: combines the checklist, an optional budget check and an optional materials scan into one sealed self-check report with Markdown, JSON and SARIF exports.
+- `grant_report`: combines the checklist, an optional budget check, an optional materials scan and cross-document checks into one sealed self-check report with Markdown, JSON and SARIF exports.
 - `grant_crosscheck`: compares explicit budget numbers in the proposal with a budget result and reports a validated budget missing from the materials pack.
+- `grant_crosscheck` also compares the project name, applicant and project type when the materials pack contains a text-readable application file.
 - `grant_eligibility`: collects eligibility/quota facts as questions, with an optional dated question policy; it never returns an eligibility verdict.
 - Default starter checklist expanded to 26 items (key scientific question, annual plan, expected results, ongoing/completed projects, cooperating units and application code); checklist items can be filtered by project type.
 - Checklist packs: JSON `checklist` path with `id`, `version`, `asOf`, `source`, `limits` and a content fingerprint; check evidence identity includes the pack.
 - Section-aware analysis: heading vs body matches, warnings for body-only mentions, placeholder tokens, duplicate headings, short sections and an optional abstract-length limit.
 - `grant_budget` accepts budget text or a workspace file (Markdown tables and `科目：金额 万元` lines), units, per-item basis checks, a lump-sum mode and optional dated `policy` thresholds.
 - `grant_pack` recurses with configurable entry/depth limits, matches multiple material kinds per file and optionally hashes files; `grant_report` records the hashes.
+- Optional dated material requirements (`requirements.asOf` + per-kind severity, optional `scheme`) let a caller encode project-type material policies; the scan only changes missing-item severities.
 - Optional `.doc/.docx` text conversion through `ctx.officeKit`; PDF remains external (`dsh-doc-anchor`).
 - Optional runtime `grant-cn` skill, `/grant` command and Web tool-result cards backed by bounded `presentationMeta`.
+- Shared output schemas for analysis, budget, materials and cross-check results, so report/crosscheck outputs are typed for PTC callers.
 - Sealed REP records use `seal()`/`verifyRecord()`, character/quote anchors, checklist fingerprints and artifacts; `dsh-rep-verify` documentation.
 
 ### Fixed
@@ -34,6 +37,7 @@
 - Tool outputs now carry bounded `presentationMeta` for the Web card; error-shaped `{ ok: false }` results were replaced by thrown typed failures.
 - DSH 0.3.0-rc.3 Chat mode has no custom model tools; README documents using Standard/PTC.
 - READMEs in five languages, tests and package verification updated; the historical real hero capture is labelled v0.1.13 / rc.1.
+- Client tool-view registration and meta rendering gained a DOM-free unit test; test count updated in all READMEs.
 
 ## [0.1.14] - 2026-12-15
 

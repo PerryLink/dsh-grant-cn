@@ -6,9 +6,9 @@ Preflight checks for Chinese grant applications inside DeepSeek Harness. The plu
 
 - `grant_check` — 26-item starter checklist (configurable JSON pack; project-type filtering; section-heading vs body matches; placeholder, duplicate-heading, short-section and abstract-length warnings). Accepts `.md/.txt`; `.doc/.docx` when DSH Office kit is available. Writes a sealed REP record with character and quote anchors.
 - `grant_budget` — structured budget, budget text or a workspace file. Checks categories, arithmetic, per-item basis and a lump-sum mode; optional indirect-ratio limits come from a dated `policy` object.
-- `grant_pack` — recursive materials scan with entry/depth limits, multi-kind matching and optional SHA-256; JSON and Markdown exports.
-- `grant_report` — combines the check, optional budget and optional materials into one sealed report with Markdown/JSON/SARIF exports.
-- `grant_crosscheck` — compares explicit budget numbers in the proposal with the budget result and notes a validated budget missing from the materials pack.
+- `grant_pack` — recursive materials scan with entry/depth limits, multi-kind matching and optional SHA-256; JSON and Markdown exports. A dated `requirements` policy can change missing-item severities for a project type.
+- `grant_report` — combines the check, optional budget, optional materials and cross-document checks into one sealed report with Markdown/JSON/SARIF exports.
+- `grant_crosscheck` — compares explicit budget numbers, and (with a text-readable application file in the pack) the project name, applicant and type; notes a validated budget missing from the materials pack.
 - `grant_eligibility` — asks the facts needed for eligibility/quota checks, optionally from a dated question policy; never decides eligibility.
 
 Optional surfaces appear only when the host profile provides their services: a `grant-cn` runtime skill, a `/grant` command and Web tool-result cards.
@@ -34,6 +34,6 @@ DSH 0.3.0-rc.3 Chat mode exposes only Web tools. Use Standard or PTC for the gra
 
 - Keyword/heading detection can miss a differently worded section; a hit does not prove an argument is adequate.
 - No policy numbers are bundled. Verify the current-year guide and institution requirements; use dated policy/question objects when supplying thresholds or questions.
-- Materials are classified by file name; content is not judged. Cross-document checks only see explicit numeric claims.
+- Materials are classified by file name; content is not judged. Cross-document checks see explicit numeric claims and, when readable, the project-name/applicant/type fields.
 - A check with `persist: true` stores the proposal text in the REP object store under the configured `root`; keep that directory private and out of version control.
 - The default pack, tool descriptions and limits may change between releases; evidence records include the plugin version, checklist fingerprint and anchors for later re-checking.

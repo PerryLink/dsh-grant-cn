@@ -6,26 +6,8 @@
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { BudgetItem, BudgetPolicy, BudgetResult } from '../budget.ts'
 import type { GrantBudgetRequest } from '../runtime.ts'
+import { BUDGET_SCHEMA } from './schemas.ts'
 import { assertExactlyOne, runtimeResolver, type GrantRuntimeSource } from './shared.ts'
-
-const BUDGET_SCHEMA = {
-  type: 'object',
-  additionalProperties: true,
-  properties: {
-    items: { type: 'json', required: true },
-    direct: { type: 'number', required: true },
-    indirect: { type: 'number', required: true },
-    total: { type: 'number', required: true },
-    checks: { type: 'json', required: true },
-    issues: { type: 'array', items: { type: 'string' }, required: true },
-    valid: { type: 'boolean', required: true },
-    fundingMode: { type: 'string', required: true },
-    indirectRatioPercent: { type: 'number', required: true },
-    policy: { type: 'json' },
-    unit: { type: 'string' },
-    source: { type: 'string' },
-  },
-} as const
 
 const OUTPUT_SCHEMA = {
   type: 'object',

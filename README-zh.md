@@ -25,9 +25,9 @@
 
 - **`grant_check`** —— 默认检查 26 项：项目名称、摘要、**科学问题属性 A/B/C/D**、立项依据、研究目标、研究内容、研究方案、技术路线、创新、可行性、研究基础、工作条件、申请人/团队、经费预算、预算说明、伦理、数据共享、限项、参考文献，以及拟解决的关键科学问题、年度研究计划、预期研究结果、在研/已完成项目、合作单位、申请代码。输出区分“章节标题命中”和“正文提及”，并给出覆盖率、核心缺失项、属性、项目类型、占位符、重复章节和章节过短/摘要超长提醒。命中带字符定位；缺失带建议；写入带字符/引用锚点的密封 REP v1 记录。支持 `.md/.txt`；有 DSH Office kit 时支持 `.doc/.docx`；PDF 仍交给 `dsh-doc-anchor`。
 - **`grant_budget`** —— 检查科目、非负金额、重复、直接/间接/合计算术、逐项测算依据，并支持包干制标记。接受结构化 `items`、预算文本（Markdown/管道表格或“设备费：35 万元”这样的行）或工作区文件。科目和可选的间接费用比例阈值由调用方提供，推荐用带日期的 `policy` 对象携带。默认科目：**设备费、业务费、劳务费、间接费用**。
-- **`grant_pack`** —— 递归扫描材料目录，显式限制文件数与深度：申请书正文、预算表、伦理批件、承诺书/声明、简历、合作协议、代表性成果附件；缺失项分级 + 建议；一个文件可匹配多个类型；可选 SHA-256；输出 JSON + Markdown。
-- **`grant_report`** —— 把清单检查、可选预算和可选材料包合成一份密封自查报告，写出 Markdown、JSON、SARIF 与 REP 记录。
-- **`grant_crosscheck`** —— 比较正文中的经费数字与预算结果；预算已校验但材料包中没有预算表时给出提醒。
+- **`grant_pack`** —— 递归扫描材料目录，显式限制文件数与深度：申请书正文、预算表、伦理批件、承诺书/声明、简历、合作协议、代表性成果附件；缺失项分级 + 建议；一个文件可匹配多个类型；可选 SHA-256；输出 JSON + Markdown。带日期的 `requirements` 政策可按项目类型提高/降低缺失项严重级别。
+- **`grant_report`** —— 把清单检查、可选预算、可选材料包和跨文件检查合成一份密封自查报告，写出 Markdown、JSON、SARIF 与 REP 记录。
+- **`grant_crosscheck`** —— 比较正文中的经费数字与预算结果；预算已校验但材料包中没有预算表时给出提醒；材料包有可读申请书时比较项目名称/申请人/项目类型。
 - **`grant_eligibility`** —— 整理需要确认的事实（年龄、职称、学位、依托单位、项目类型、在研项目、本年申请数量、限制情形、合作单位、在职/在站/在读状态）；可接收带日期的政策问题包；不判定资格或限项。
 - **可选能力** —— `grant-cn` runtime skill、`/grant` 命令、Web 工具结果卡片。DSH 0.3.0-rc.3 的 Chat 模式只暴露 Web 搜索/抓取工具；请用 Standard 或 PTC 调用 grant 工具。
 
@@ -53,7 +53,7 @@
 
 非核心项（缺失为 info）：工作条件、申请人/团队、伦理、数据共享、限项、参考文献、在研项目、完成基金项目、合作单位、申请代码。
 
-默认清单是 `nsfc-starter@grant-cn/v0.2.0`，带 `asOf`、来源说明、摘要/章节长度限制和内容指纹；指纹进入证据身份。可用自定义 JSON 清单包覆盖条目、项目类型过滤和限制。
+默认清单是 `nsfc-starter@grant-cn/v0.2.0`，带 `asOf`、来源说明、摘要/章节长度限制和内容指纹；指纹进入证据身份。可用自定义 JSON 清单包覆盖条目、项目类型过滤和限制。内置清单对所有项目类型使用同一 26 项；自定义清单项的 `schemes` 可按项目类型筛选。
 
 ## 工具
 
@@ -71,21 +71,21 @@
 
 ### `grant_pack`
 
-`{ path?, maxEntries?, depth?, hash? }` → `{ ok, materials, exports: { json, markdown } }`。
+`{ path?, maxEntries?, depth?, hash?, requirements? }` → `{ ok, materials, exports: { json, markdown } }`。
 
-`depth` 是根目录以下的递归层数（0 只扫根目录）；`maxEntries` 限制访问文件数；`hash` 为每个文件计算 SHA-256。
+`depth` 是根目录以下的递归层数（0 只扫根目录）；`maxEntries` 限制访问文件数；`hash` 为每个文件计算 SHA-256。`requirements` 形如 `{ asOf, source?, scheme?, required: { kind: severity } }`，只改变缺失项严重级别。
 
 ### `grant_report`
 
-`{ text? | path?, persist?, scheme?, checklist?, budget?, materials? }` → `{ ok, analysis, budget?, materials?, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`。
+`{ text? | path?, persist?, scheme?, checklist?, budget?, materials?, materialRequirements? }` → `{ ok, analysis, budget?, materials?, materialRequirements?, crosschecks, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`。
 
-`budget` 与 `grant_budget` 使用同一 JSON 结构；`materials` 是材料目录路径。报告文件写在 `<root>/exports/grant-report-<id>/`。
+`budget` 与 `grant_budget` 使用同一 JSON 结构；`materials` 是材料目录路径；`materialRequirements` 与 `grant_pack` 的 `requirements` 同形。报告文件写在 `<root>/exports/grant-report-<id>/`。
 
 ### `grant_crosscheck`
 
 `{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`。
 
-只比较能从正文中明确提取的经费数字（总经费/直接费用/间接费用，带单位）；抽不到时会说“未比较”。也可以提示“预算已校验但材料包无预算表”。
+只比较能从正文中明确提取的经费数字（总经费/直接费用/间接费用，带单位）；抽不到时会说“未比较”。也可以提示“预算已校验但材料包无预算表”，并在材料包中有可读申请书时比较项目名称/申请人/项目类型。
 
 ### `grant_eligibility`
 
@@ -159,7 +159,7 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 README 的 hero 是 `capture.json` 记录的历史真实截图（v0.1.13 截取、DSH v0.3.0-rc.1），保留作为真实工具结果截图；0.2.0 的 render 更详细，因为缺失项和密封记录路径现在会进入模型与卡片。
 
-当前测试套件为 **6 个文件、40 个测试**（以测试运行结果为准）。覆盖：中文编号与 `（一）`/`（1）` 标题、26 项完整命中、章节/正文提醒路径、清单包与项目类型过滤、预算算术与文本解析、密封 REP 记录与重复检查、材料递归/哈希/上限、Office 转换（fake kit）、报告导出、跨文件检查、资格问题清单、`/grant` 命令、工具错误契约和包清单。
+当前测试套件为 **7 个文件、42 个测试**（以测试运行结果为准）。覆盖：中文编号与 `（一）`/`（1）` 标题、26 项完整命中、章节/正文提醒路径、清单包与项目类型过滤、预算算术与文本解析、密封 REP 记录与重复检查、材料递归/哈希/上限、Office 转换（fake kit）、报告导出、跨文件检查、资格问题清单、`/grant` 命令、工具错误契约、客户端卡片注册/渲染和包清单。
 
 不声称基准测试结果：真值是“人工是否也认为该条缺失”，需要裁决语料；当前证据是单元 fixture。
 
@@ -168,7 +168,7 @@ README 的 hero 是 `capture.json` 记录的历史真实截图（v0.1.13 截取�
 - 中文关键词/章节检测；英文或中英混排本子会漏掉一部分。
 - PDF 不解析；Word 需要 Office kit 或先转换。
 - 资格与限项规则不判定，只整理事实；政策数字不内置，必须来自当年指南（用带日期的政策对象）。
-- 材料包按文件名分类，不检查内容；跨文件检查只比较正文中明确出现的数字。
+- 材料包按文件名分类，不检查内容；跨文件检查比较正文中明确出现的数字，以及在可读时比较项目名称/申请人/项目类型字段。
 - 不检查图表清晰度、字体、页数等格式要求。
 - DSH Chat 模式不提供自定义模型工具；请用 Standard 或 PTC。
 

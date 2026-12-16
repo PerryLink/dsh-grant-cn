@@ -13,11 +13,35 @@ const OUTPUT_SCHEMA = {
   additionalProperties: false,
   properties: {
     ok: { type: 'boolean', required: true },
-    questions: { type: 'json', required: true },
+    questions: {
+      type: 'array',
+      required: true,
+      items: {
+        type: 'object',
+        additionalProperties: true,
+        properties: {
+          id: { type: 'string', required: true },
+          field: { type: 'string', required: true },
+          question: { type: 'string', required: true },
+          required: { type: 'boolean', required: true },
+          answered: { type: 'boolean', required: true },
+          answer: { type: 'json' },
+        },
+      },
+    },
     answered: { type: 'number', required: true },
     required: { type: 'number', required: true },
     unansweredRequired: { type: 'number', required: true },
-    policy: { type: 'json' },
+    policy: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        id: { type: 'string' },
+        version: { type: 'string' },
+        asOf: { type: 'string', required: true },
+        source: { type: 'string' },
+      },
+    },
     note: { type: 'string', required: true },
   },
 } as const

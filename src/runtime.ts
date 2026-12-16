@@ -37,7 +37,7 @@ import {
 } from './checklist.ts'
 import { crossCheck, type CrossCheck } from './crosscheck.ts'
 import { GrantError } from './errors.ts'
-import { scanMaterials, type MaterialReport } from './pack.ts'
+import { scanMaterials, type MaterialKind, type MaterialReport } from './pack.ts'
 import { renderGrantReportMarkdown, renderMaterialsMarkdown, renderSarif } from './report.ts'
 import { VERSION } from './version.ts'
 
@@ -142,10 +142,19 @@ export interface GrantBudgetRequest {
   readonly policy?: BudgetPolicy
 }
 
+/** Optional dated material requirements, selected by the caller for a project type. */
+export interface MaterialRequirementPolicy {
+  readonly asOf: string
+  readonly source?: string
+  readonly scheme?: Scheme
+  readonly required: Partial<Record<MaterialKind, 'info' | 'warning' | 'error'>>
+}
+
 /** Combined report request. */
 export interface GrantReportRequest extends GrantCheckRequest {
   readonly budget?: GrantBudgetRequest
   readonly materials?: string
+  readonly materialRequirements?: MaterialRequirementPolicy
 }
 
 /** Combined report result. */
@@ -153,6 +162,8 @@ export interface GrantReportResult {
   readonly analysis: GrantAnalysis
   readonly budget?: BudgetResult
   readonly materials?: MaterialReport
+  readonly materialRequirements?: MaterialRequirementPolicy
+  readonly crosschecks: readonly CrossCheck[]
   readonly evidenceIds: readonly string[]
   readonly reportId: string
   readonly exports: { readonly markdown: string; readonly json: string; readonly sarif: string }
@@ -746,7 +757,13 @@ export class GrantRuntime {
    * @returns materials report plus export paths.
    */
   async pack(
-    request: { path?: string; maxEntries?: number; depth?: number; hash?: boolean } = {},
+    request: {
+      path?: string
+      maxEntries?: number
+      depth?: number
+      hash?: boolean
+      requirements?: MaterialRequirementPolicy
+    } = {},
     signal?: AbortSignal,
   ): Promise<MaterialReport & { exports: { json: string; markdown: string } }> {
     if (request.maxEntries !== undefined && (!Number.isSafeInteger(request.maxEntries) || request.maxEntries < 1 || request.maxEntries > 100_000)) {
@@ -755,11 +772,13 @@ export class GrantRuntime {
     if (request.depth !== undefined && (!Number.isSafeInteger(request.depth) || request.depth < 0 || request.depth > 20)) {
       throw new GrantError('INVALID_INPUT', 'depth 必须是 0–20 的整数')
     }
+    if (request.requirements !== undefined) this.validateMaterialRequirements(request.requirements)
     const directory = await this.resolveDirectory(request.path)
     const report = await scanMaterials(directory.absolute, {
       maxEntries: request.maxEntries ?? this.config.packMaxEntries,
       maxDepth: request.depth ?? this.config.packMaxDepth,
       hashFiles: request.hash === true,
+      ...(request.requirements === undefined ? {} : { required: request.requirements.required }),
       ...(signal === undefined ? {} : { signal }),
     })
     const exportsDirectory = path.join(this.config.root, 'exports')
@@ -849,6 +868,47 @@ export class GrantRuntime {
     })
   }
 
+  /** Read the first text-readable application file in a materials pack for name/type checks. */
+  private async applicationTextFor(
+    materials: MaterialReport,
+    directory: { readonly absolute: string },
+    signal?: AbortSignal,
+  ): Promise<{ readonly text: string; readonly path: string } | undefined> {
+    for (const entry of materials.entries) {
+      if (!entry.kinds.includes('application')) continue
+      const lower = entry.path.toLowerCase()
+      if (lower.endsWith('.pdf')) continue
+      const relative = path.relative(this.config.workspaceRoot, path.join(directory.absolute, ...entry.path.split('/')))
+      if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) continue
+      try {
+        const file = await this.resolveFile(relative)
+        const read = await this.readDocumentText(file, signal)
+        return { text: read.text, path: entry.path }
+      } catch (error) {
+        if (isAbort(error)) throw error
+        if (error instanceof GrantError && (error.code === 'UNSUPPORTED_FILE' || error.code === 'CONVERSION_FAILED' || error.code === 'TOO_LARGE')) continue
+        throw error
+      }
+    }
+    return undefined
+  }
+
+  /** Validate one optional material requirement policy. */
+  private validateMaterialRequirements(policy: MaterialRequirementPolicy): void {
+    if (typeof policy !== 'object' || policy === null || Array.isArray(policy)) throw new GrantError('INVALID_INPUT', 'materialRequirements 必须是对象')
+    if (typeof policy.asOf !== 'string' || policy.asOf.trim() === '') throw new GrantError('INVALID_INPUT', 'materialRequirements.asOf 必须是非空字符串')
+    if (policy.source !== undefined && typeof policy.source !== 'string') throw new GrantError('INVALID_INPUT', 'materialRequirements.source 必须是字符串')
+    if (policy.scheme !== undefined && !isScheme(policy.scheme)) throw new GrantError('INVALID_INPUT', 'materialRequirements.scheme 不是已知项目类型')
+    if (typeof policy.required !== 'object' || policy.required === null || Array.isArray(policy.required)) throw new GrantError('INVALID_INPUT', 'materialRequirements.required 必须是对象')
+    const allowed: readonly MaterialKind[] = ['application', 'budget', 'ethics', 'commitment', 'cv', 'recommendation', 'cooperation', 'attachment']
+    for (const [kind, severity] of Object.entries(policy.required)) {
+      if (!allowed.includes(kind as MaterialKind)) throw new GrantError('INVALID_INPUT', `materialRequirements.required 含未知类型 ${kind}`)
+      if (severity !== 'info' && severity !== 'warning' && severity !== 'error') {
+        throw new GrantError('INVALID_INPUT', `materialRequirements.required.${kind} 必须是 info/warning/error`)
+      }
+    }
+  }
+
   /**
    * Run check, optional budget and optional materials scan, then seal one record
    * with Markdown/JSON/SARIF exports.
@@ -857,10 +917,13 @@ export class GrantRuntime {
    */
   async report(request: GrantReportRequest, signal?: AbortSignal): Promise<GrantReportResult> {
     const persist = request.persist ?? this.config.persist
+    const materialRequirements = request.materialRequirements
+    if (materialRequirements !== undefined) this.validateMaterialRequirements(materialRequirements)
     const inspected = await this.inspect(request, persist, false, signal)
     const evidenceIds: string[] = []
     let budget: BudgetResult | undefined
     let materials: MaterialReport | undefined
+    let materialsDirectory: { readonly absolute: string } | undefined
     if (inspected.evidenceId !== undefined) evidenceIds.push(inspected.evidenceId)
     if (request.budget !== undefined) {
       budget = await this.budget(request.budget, signal)
@@ -868,14 +931,23 @@ export class GrantRuntime {
     }
     if (request.materials !== undefined) {
       const directory = await this.resolveDirectory(request.materials)
+      materialsDirectory = directory
       materials = await scanMaterials(directory.absolute, {
         maxEntries: this.config.packMaxEntries,
         maxDepth: this.config.packMaxDepth,
         hashFiles: persist,
+        ...(materialRequirements === undefined ? {} : { required: materialRequirements.required }),
         ...(signal === undefined ? {} : { signal }),
       })
       if (persist) evidenceIds.push(await this.recordMaterialsEvidence(materials))
     }
+    const application = materials === undefined || materialsDirectory === undefined
+      ? undefined
+      : await this.applicationTextFor(materials, materialsDirectory, signal)
+    const crosschecks = crossCheck(inspected.text, budget, materials, application === undefined ? {} : {
+      applicationText: application.text,
+      applicationPath: application.path,
+    })
     const reportId = stableId('gr', [
       'grant-cn',
       VERSION,
@@ -893,6 +965,8 @@ export class GrantRuntime {
       analysis: inspected.analysis,
       ...(budget === undefined ? {} : { budget }),
       ...(materials === undefined ? {} : { materials }),
+      ...(materialRequirements === undefined ? {} : { materialRequirements }),
+      ...(crosschecks.length === 0 ? {} : { crosschecks }),
       ...(evidenceIds.length === 0 ? {} : { evidenceIds }),
     })
     const jsonReport = {
@@ -903,9 +977,11 @@ export class GrantRuntime {
       analysis: inspected.analysis,
       ...(budget === undefined ? {} : { budget }),
       ...(materials === undefined ? {} : { materials }),
+      ...(materialRequirements === undefined ? {} : { materialRequirements }),
+      crosschecks,
       evidenceIds,
     }
-    const sarif = renderSarif(inspected.analysis, budget, materials, VERSION)
+    const sarif = renderSarif(inspected.analysis, budget, materials, VERSION, crosschecks)
     await writeFile(markdownPath, markdown, 'utf8')
     await writeFile(jsonPath, jsonText(jsonReport), 'utf8')
     await writeFile(sarifPath, jsonText(sarif), 'utf8')
@@ -914,6 +990,8 @@ export class GrantRuntime {
         analysis: inspected.analysis,
         ...(budget === undefined ? {} : { budget }),
         ...(materials === undefined ? {} : { materials }),
+        ...(materialRequirements === undefined ? {} : { materialRequirements }),
+        crosschecks,
         evidenceIds,
         reportId,
         exports: { markdown: markdownPath, json: jsonPath, sarif: sarifPath },
@@ -954,6 +1032,8 @@ export class GrantRuntime {
         analysis: inspected.analysis,
         ...(budget === undefined ? {} : { budget }),
         ...(materials === undefined ? {} : { materials }),
+        ...(materialRequirements === undefined ? {} : { materialRequirements }),
+        crosschecks,
         evidenceIds,
         reportId,
         exports: { markdown: markdownPath, json: jsonPath, sarif: sarifPath },
@@ -983,8 +1063,10 @@ export class GrantRuntime {
     }, false, false, signal)
     const budget = request.budget === undefined ? undefined : await this.budget(request.budget, signal)
     let materials: MaterialReport | undefined
+    let materialsDirectory: { readonly absolute: string } | undefined
     if (request.materials !== undefined) {
       const directory = await this.resolveDirectory(request.materials)
+      materialsDirectory = directory
       materials = await scanMaterials(directory.absolute, {
         maxEntries: this.config.packMaxEntries,
         maxDepth: this.config.packMaxDepth,
@@ -992,7 +1074,14 @@ export class GrantRuntime {
         ...(signal === undefined ? {} : { signal }),
       })
     }
-    const checks = crossCheck(inspected.text, budget, materials)
+    let application: { readonly text: string; readonly path: string } | undefined
+    if (materials !== undefined && materialsDirectory !== undefined) {
+      application = await this.applicationTextFor(materials, materialsDirectory, signal)
+    }
+    const checks = crossCheck(inspected.text, budget, materials, application === undefined ? {} : {
+      applicationText: application.text,
+      applicationPath: application.path,
+    })
     return {
       analysis: inspected.analysis,
       ...(budget === undefined ? {} : { budget }),

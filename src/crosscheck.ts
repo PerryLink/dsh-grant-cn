@@ -6,6 +6,7 @@
  */
 
 import type { BudgetResult } from './budget.ts'
+import { detectScheme } from './analyze.ts'
 import type { MaterialReport } from './pack.ts'
 
 /** One cross-document check. */
@@ -20,6 +21,14 @@ type ClaimKey = 'total' | 'direct' | 'indirect'
 interface AmountClaim {
   readonly amount: number
   readonly unit?: string
+}
+
+/** Optional application text for cross-document name/type checks. */
+export interface CrossCheckOptions {
+  /** Text of the application file from the materials pack, when it could be read. */
+  readonly applicationText?: string
+  /** Relative path of that application file, for the check detail. */
+  readonly applicationPath?: string
 }
 
 const CLAIM_PATTERNS: Readonly<Record<ClaimKey, { pattern: RegExp; label: string }>> = {
@@ -76,6 +85,24 @@ function compare(key: ClaimKey, claim: AmountClaim | undefined, budget: BudgetRe
   }
 }
 
+/** Read a "项目名称：..." field and normalize surrounding whitespace. */
+function projectName(text: string): string | undefined {
+  const match = /(?:项目名称|项目题目)\s*[：:]\s*([^\n]{1,120})/u.exec(text)
+  const value = match?.[1]?.replace(/\s+/gu, ' ').trim()
+  return value === undefined || value === '' ? undefined : value
+}
+
+/** Read an applicant/project-leader field, stopping at common separators. */
+function applicantName(text: string): string | undefined {
+  const match = /(?:申请人|项目负责人)\s*[：:]\s*([^\n，,；;]{1,60})/u.exec(text)
+  const value = match?.[1]?.replace(/\s+/gu, ' ').trim()
+  return value === undefined || value === '' ? undefined : value
+}
+
+function labelOf(pathValue: string | undefined): string {
+  return pathValue === undefined ? '材料包申请书' : `材料包申请书 ${pathValue}`
+}
+
 /**
  * Run cross-document checks.
  * @param text - proposal text.
@@ -83,7 +110,12 @@ function compare(key: ClaimKey, claim: AmountClaim | undefined, budget: BudgetRe
  * @param materials - optional materials report.
  * @returns deterministic checks, in a stable order.
  */
-export function crossCheck(text: string, budget?: BudgetResult, materials?: MaterialReport): CrossCheck[] {
+export function crossCheck(
+  text: string,
+  budget?: BudgetResult,
+  materials?: MaterialReport,
+  options: CrossCheckOptions = {},
+): CrossCheck[] {
   const checks: CrossCheck[] = []
   if (budget !== undefined) {
     const claims = {
@@ -102,6 +134,55 @@ export function crossCheck(text: string, budget?: BudgetResult, materials?: Mate
     if (materials !== undefined && !materials.entries.some(entry => entry.kinds.includes('budget'))) {
       checks.push({ code: 'materials-budget-missing', status: 'warn', detail: '预算已校验，但材料包中未找到预算表' })
     }
+  }
+  if (options.applicationText !== undefined) {
+    const proposalName = projectName(text)
+    const applicationName = projectName(options.applicationText)
+    if (proposalName !== undefined && applicationName !== undefined) {
+      const match = proposalName === applicationName
+      checks.push({
+        code: match ? 'project-name-match' : 'project-name-mismatch',
+        status: match ? 'pass' : 'warn',
+        detail: match
+          ? `项目名称一致：${proposalName}`
+          : `项目名称不一致：正文“${proposalName}” vs ${labelOf(options.applicationPath)}“${applicationName}”`,
+      })
+    } else {
+      checks.push({ code: 'project-name-unavailable', status: 'skipped', detail: '正文或材料包申请书中未找到“项目名称：”字段，未比较项目名称' })
+    }
+    const proposalApplicant = applicantName(text)
+    const applicationApplicant = applicantName(options.applicationText)
+    if (proposalApplicant !== undefined && applicationApplicant !== undefined) {
+      const match = proposalApplicant === applicationApplicant
+      checks.push({
+        code: match ? 'applicant-match' : 'applicant-mismatch',
+        status: match ? 'pass' : 'warn',
+        detail: match
+          ? `申请人一致：${proposalApplicant}`
+          : `申请人不一致：正文“${proposalApplicant}” vs ${labelOf(options.applicationPath)}“${applicationApplicant}”`,
+      })
+    } else {
+      checks.push({ code: 'applicant-unavailable', status: 'skipped', detail: '正文或材料包申请书中未找到“申请人：”/“项目负责人：”字段，未比较申请人' })
+    }
+    const proposalScheme = detectScheme(text)
+    const applicationScheme = detectScheme(options.applicationText)
+    if (proposalScheme !== '其他' && applicationScheme !== '其他') {
+      checks.push({
+        code: proposalScheme === applicationScheme ? 'scheme-match' : 'scheme-mismatch',
+        status: proposalScheme === applicationScheme ? 'pass' : 'warn',
+        detail: proposalScheme === applicationScheme
+          ? `项目类型一致：${proposalScheme}`
+          : `项目类型不一致：正文 ${proposalScheme} vs ${labelOf(options.applicationPath)} ${applicationScheme}`,
+      })
+    } else {
+      checks.push({ code: 'scheme-unavailable', status: 'skipped', detail: '正文或材料包申请书中未识别出明确项目类型，未比较项目类型' })
+    }
+  } else if (materials !== undefined) {
+    checks.push({
+      code: 'application-text-unavailable',
+      status: 'skipped',
+      detail: '材料包中没有可读取的申请书文本（可能只有 PDF、Office 转换不可用或没有申请书），未比较项目名称/类型',
+    })
   }
   return checks
 }

@@ -149,6 +149,14 @@ describe('runtime', () => {
     const capped = await runtime().pack({ path: 'materials', maxEntries: 1 })
     expect(capped.entries).toHaveLength(1)
     expect(capped.issues.some(issue => issue.code === 'materials_truncated')).toBe(true)
+    const policy = await runtime().pack({
+      path: 'materials',
+      requirements: { asOf: '2026-03-01', scheme: '优青', required: { cv: 'warning', cooperation: 'error', recommendation: 'warning' } },
+    })
+    expect(policy.issues.find(issue => issue.code === 'no_cv')?.severity).toBe('warning')
+    expect(policy.issues.find(issue => issue.code === 'no_cooperation')?.severity).toBe('error')
+    expect(policy.issues.find(issue => issue.code === 'no_recommendation')?.severity).toBe('warning')
+    await expect(runtime().pack({ requirements: { asOf: '', required: {} } })).rejects.toMatchObject({ code: 'INVALID_INPUT' })
   })
 
   it('合并报告写出 Markdown/JSON/SARIF、证据与密封记录', async () => {
@@ -157,17 +165,26 @@ describe('runtime', () => {
     await writeFile(path.join(materials, '申请书.md'), FULL_GRANT, 'utf8')
     await writeFile(path.join(materials, '预算表.md'), '预算', 'utf8')
     await writeFile(path.join(workspace, 'budget.md'), '设备费：35 万元\n间接费用：6 万元\n合计：41 万元\n', 'utf8')
-    const result = await runtime().report({ path: 'grant.md', budget: { path: 'budget.md' }, materials: 'materials' })
+    const result = await runtime().report({
+      path: 'grant.md',
+      budget: { path: 'budget.md' },
+      materials: 'materials',
+      materialRequirements: { asOf: '2026-03-01', required: { cv: 'warning' } },
+    })
     expect(result.evidenceIds).toHaveLength(3)
     expect(result.recordPath).toBeDefined()
+    expect(result.materialRequirements?.asOf).toBe('2026-03-01')
+    expect(result.crosschecks.length).toBeGreaterThan(0)
     const markdown = await readFile(result.exports.markdown, 'utf8')
     expect(markdown).toContain('基金本子检查')
     expect(markdown).toContain('预算校验')
     expect(markdown).toContain('申请材料包')
-    const report = JSON.parse(await readFile(result.exports.json, 'utf8')) as { evidenceIds?: string[]; budget?: unknown; materials?: unknown }
+    const report = JSON.parse(await readFile(result.exports.json, 'utf8')) as { evidenceIds?: string[]; budget?: unknown; materials?: unknown; crosschecks?: unknown[]; materialRequirements?: { asOf?: string } }
     expect(report.evidenceIds).toHaveLength(3)
     expect(report.budget).toBeDefined()
     expect(report.materials).toBeDefined()
+    expect(report.crosschecks?.length).toBeGreaterThan(0)
+    expect(report.materialRequirements?.asOf).toBe('2026-03-01')
     expect(JSON.parse(await readFile(result.exports.sarif, 'utf8'))).toHaveProperty('runs')
     const record = JSON.parse(await readFile(result.recordPath!, 'utf8')) as unknown
     expect(validateRep(record).ok, JSON.stringify(validateRep(record).issues)).toBe(true)
@@ -188,6 +205,15 @@ describe('runtime', () => {
     await writeFile(path.join(materials, '申请书.md'), text, 'utf8')
     const missingBudget = await runtime().crosscheck({ text, budget, materials: 'material-without-budget' })
     expect(missingBudget.checks.some(check => check.code === 'materials-budget-missing')).toBe(true)
+    await writeFile(path.join(materials, '申请书.md'), '项目名称：另一个题目\n申请人：李四\n青年科学基金项目\n', 'utf8')
+    const changed = await runtime().crosscheck({
+      text: '项目名称：测试\n申请人：张三\n面上项目。\n项目总经费 41 万元。\n',
+      budget,
+      materials: 'material-without-budget',
+    })
+    expect(changed.checks.some(check => check.code === 'project-name-mismatch')).toBe(true)
+    expect(changed.checks.some(check => check.code === 'applicant-mismatch')).toBe(true)
+    expect(changed.checks.some(check => check.code === 'scheme-mismatch')).toBe(true)
   })
 })
 

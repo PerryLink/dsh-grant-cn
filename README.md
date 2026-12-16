@@ -25,9 +25,9 @@ Current version `0.2.0`.
 
 - **`grant_check`** — checks 26 items in the built-in starter pack: project title, abstract, **science-question attribute A/B/C/D**, rationale, objectives, research content, research plan, technical route, innovation, feasibility, research foundation, working conditions, applicant/team, budget, budget basis, ethics, data sharing, quota, references, plus the key scientific question, annual plan, expected results, ongoing/completed projects, cooperating units and application code. It reports section-heading vs body matches, coverage, core missing items, attributes, project type and warnings for placeholders, duplicate headings and short/over-long sections. A hit carries a character locator; a missing item carries advice. It writes a sealed REP v1 record with character and quote anchors. Accepts `.md/.txt`; `.doc/.docx` when the Office kit is mounted; PDFs stay external (`dsh-doc-anchor`).
 - **`grant_budget`** — checks categories, non-negative amounts, duplicates, direct/indirect/total arithmetic, per-item budget basis, and a lump-sum mode. It accepts structured items, budget text (a Markdown/pipe table or lines such as `设备费：35 万元`) or a workspace file. Categories and optional indirect-ratio limits are caller-supplied; a dated `policy` object is the recommended carrier. Default categories: **设备费 equipment, 业务费 operations, 劳务费 labour, 间接费用 indirect**.
-- **`grant_pack`** — scans a materials directory recursively with explicit entry/depth limits: application text, budget sheet, ethics approval, commitment/declaration, CV, cooperation agreements, representative-output attachments. Empty rules are graded with advice; each file can match multiple kinds; optional SHA-256 per file; JSON + Markdown exports.
-- **`grant_report`** — combines check, optional budget and optional materials into one sealed self-check report, with Markdown, JSON and SARIF exports and the sealed REP record.
-- **`grant_crosscheck`** — compares budget numbers stated in the proposal with a budget result, and warns when a budget was validated but is missing from the materials pack.
+- **`grant_pack`** — scans a materials directory recursively with explicit entry/depth limits: application text, budget sheet, ethics approval, commitment/declaration, CV, cooperation agreements, representative-output attachments. Empty rules are graded with advice; each file can match multiple kinds; optional SHA-256 per file; JSON + Markdown exports. A dated `requirements` policy can raise/lower missing-item severities for a project type.
+- **`grant_report`** — combines check, optional budget, optional materials and cross-document checks into one sealed self-check report, with Markdown, JSON and SARIF exports and the sealed REP record.
+- **`grant_crosscheck`** — compares budget numbers stated in the proposal with a budget result, warns when a budget was validated but is missing from the materials pack, and (when a text-readable application file is in the pack) compares the project name, applicant and project type.
 - **`grant_eligibility`** — lists facts to confirm (age, title, degree, institution, project type, active projects, applications this year, restricted status, cooperating units, employment status). It accepts a dated question policy; it never decides eligibility or quota.
 - **Optional surfaces** — a runtime `grant-cn` skill, a `/grant` command and Web tool-result cards. DSH 0.3.0-rc.3 Chat mode limits model tools to Web search and fetch; use Standard or PTC for the grant tools.
 
@@ -53,7 +53,7 @@ Core (missing = warning): project title, abstract, science-question attribute, r
 
 Non-core (missing = info): working conditions, applicant/team, ethics, data sharing, quota, references, ongoing projects, completed projects, cooperating units, application code.
 
-The default pack is `nsfc-starter@grant-cn/v0.2.0`; it carries `asOf`, a source note, `abstractMaxChars` and `minSectionChars` limits, and a content fingerprint that is included in evidence identity. A custom JSON pack can override items, scheme filters and limits.
+The default pack is `nsfc-starter@grant-cn/v0.2.0`; it carries `asOf`, a source note, `abstractMaxChars` and `minSectionChars` limits, and a content fingerprint that is included in evidence identity. A custom JSON pack can override items, scheme filters and limits. The built-in pack applies the same 26 items to every project type; a custom pack item's `schemes` array selects per-type items.
 
 ## Tools
 
@@ -71,21 +71,21 @@ The default pack is `nsfc-starter@grant-cn/v0.2.0`; it carries `asOf`, a source 
 
 ### `grant_pack`
 
-`{ path?, maxEntries?, depth?, hash? }` → `{ ok, materials, exports: { json, markdown } }`.
+`{ path?, maxEntries?, depth?, hash?, requirements? }` → `{ ok, materials, exports: { json, markdown } }`.
 
-`depth` is the maximum directory levels below the root (0 scans only the root); `maxEntries` bounds the visit count; `hash` computes SHA-256 per file.
+`depth` is the maximum directory levels below the root (0 scans only the root); `maxEntries` bounds the visit count; `hash` computes SHA-256 per file. `requirements` is `{ asOf, source?, scheme?, required: { kind: severity } }`; it changes only missing-item severity.
 
 ### `grant_report`
 
-`{ text? | path?, persist?, scheme?, checklist?, budget?, materials? }` → `{ ok, analysis, budget?, materials?, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`.
+`{ text? | path?, persist?, scheme?, checklist?, budget?, materials?, materialRequirements? }` → `{ ok, analysis, budget?, materials?, materialRequirements?, crosschecks, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`.
 
-`budget` uses the same JSON shape as `grant_budget`; `materials` is a directory path. `grant_report` writes its files under `<root>/exports/grant-report-<id>/`.
+`budget` uses the same JSON shape as `grant_budget`; `materials` is a directory path; `materialRequirements` uses the `grant_pack` requirements shape. `grant_report` writes its files under `<root>/exports/grant-report-<id>/`.
 
 ### `grant_crosscheck`
 
 `{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`.
 
-It only compares explicit budget numbers it can extract (total/direct/indirect, with units); if none are found it says so. It can also report that a budget was checked but no budget file is in the materials pack.
+It compares explicit budget numbers it can extract (total/direct/indirect, with units); if none are found it says so. It can also report that a budget was checked but no budget file is in the materials pack, and compare project name/applicant/project type when the materials pack contains a text-readable application file.
 
 ### `grant_eligibility`
 
@@ -159,7 +159,7 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 The README hero is the historical real capture documented in `capture.json` and `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png` (v0.1.13 capture, DSH v0.3.0-rc.1). It is kept as a real tool-result screenshot; the 0.2.0 output is richer because missing items and sealed-record paths now reach the model and the card.
 
-The suite currently has **40 tests in 6 files** (updates in the test run are authoritative). It covers numbering and `（一）`/`（1）` headings, 26-item coverage, section/body warning paths, checklist packs and scheme filters, budget arithmetic and text parsing, sealed REP records and repeated checks, materials recursion/hash/limits, Office conversion with a fake kit, report exports, cross-document checks, eligibility questions, the `/grant` command, tool error contracts and the package manifest.
+The suite currently has **42 tests in 7 files** (updates in the test run are authoritative). It covers numbering and `（一）`/`（1）` headings, 26-item coverage, section/body warning paths, checklist packs and scheme filters, budget arithmetic and text parsing, sealed REP records and repeated checks, materials recursion/hash/limits, Office conversion with a fake kit, report exports, cross-document checks, eligibility questions, the `/grant` command, tool error contracts, client tool-view registration/render and the package manifest.
 
 No benchmark is claimed: the ground truth is "would a human also call this item missing", which needs an adjudicated corpus; the current evidence is unit fixtures.
 
@@ -168,7 +168,7 @@ No benchmark is claimed: the ground truth is "would a human also call this item 
 - Chinese keyword/heading detection; English or mixed-language proposals will be missed in part.
 - PDFs are not parsed; Word requires the Office kit or conversion.
 - Eligibility and quota rules are not judged; the tool only asks for facts. Policy numbers are not bundled and must come from the current guide (use a dated policy object).
-- The materials pack is classified by file name; content is not inspected. Cross-file checks only see explicit numeric claims in the text.
+- The materials pack is classified by file name; content is not inspected. Cross-file checks see explicit numeric claims and, when readable, the project-name/applicant/project-type fields of the application file.
 - Figure legibility, fonts, page counts and other formatting requirements are not checked.
 - DSH Chat mode excludes custom model tools; use Standard or PTC.
 

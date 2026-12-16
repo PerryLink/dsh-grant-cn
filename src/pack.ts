@@ -66,6 +66,8 @@ export interface MaterialScanOptions {
   readonly hashFiles?: boolean
   /** Cancellation checked between files and directories. */
   readonly signal?: AbortSignal
+  /** Optional per-kind severities; a policy can require, for example, a CV for a talent programme. */
+  readonly required?: Partial<Record<MaterialKind, 'info' | 'warning' | 'error'>>
 }
 
 const KIND_PATTERNS: ReadonlyArray<{ kind: MaterialKind; pattern: RegExp }> = [
@@ -172,26 +174,30 @@ export async function scanMaterials(root: string, options: MaterialScanOptions =
   entries.sort((left, right) => left.path.localeCompare(right.path))
   const issues: MaterialIssue[] = []
   const has = (kind: MaterialKind): boolean => entries.some(entry => entry.kinds.includes(kind))
-  if (!has('application')) {
-    issues.push({ code: 'no_application', severity: 'error', detail: '未找到申请书正文文件', suggestion: '把申请书正文放在材料包根目录（文件名含“申请书”或“正文”）' })
+  const expected: ReadonlyArray<{
+    readonly kind: MaterialKind
+    readonly issue: MaterialIssue
+  }> = [
+    { kind: 'application', issue: { code: 'no_application', severity: 'error', detail: '未找到申请书正文文件', suggestion: '把申请书正文放在材料包根目录（文件名含“申请书”或“正文”）' } },
+    { kind: 'budget', issue: { code: 'no_budget', severity: 'warning', detail: '未找到预算表', suggestion: '补预算表，并与 grant_budget 的校验结果核对' } },
+    { kind: 'ethics', issue: { code: 'no_ethics', severity: 'warning', detail: '未找到伦理批件（涉及人/动物研究时必需）', suggestion: '有伦理批件则放入材料包；不涉及的请在正文说明' } },
+    { kind: 'commitment', issue: { code: 'no_commitment', severity: 'warning', detail: '未找到承诺书/声明', suggestion: '按依托单位要求补签字盖章的承诺书' } },
+    { kind: 'cv', issue: { code: 'no_cv', severity: 'info', detail: '未找到申请人简历', suggestion: '部分项目类型需要简历，按指南确认' } },
+    { kind: 'cooperation', issue: { code: 'no_cooperation', severity: 'info', detail: '未找到合作单位协议', suggestion: '如涉及合作单位，补充合作协议与分工说明；不涉及可忽略' } },
+    { kind: 'attachment', issue: { code: 'no_attachments', severity: 'info', detail: '未找到代表性成果/附件', suggestion: '按指南要求附代表性成果清单' } },
+  ]
+  for (const { kind, issue } of expected) {
+    if (has(kind)) continue
+    const severity = options.required?.[kind] ?? issue.severity
+    issues.push({ ...issue, severity })
   }
-  if (!has('budget')) {
-    issues.push({ code: 'no_budget', severity: 'warning', detail: '未找到预算表', suggestion: '补预算表，并与 grant_budget 的校验结果核对' })
-  }
-  if (!has('ethics')) {
-    issues.push({ code: 'no_ethics', severity: 'warning', detail: '未找到伦理批件（涉及人/动物研究时必需）', suggestion: '有伦理批件则放入材料包；不涉及的请在正文说明' })
-  }
-  if (!has('commitment')) {
-    issues.push({ code: 'no_commitment', severity: 'warning', detail: '未找到承诺书/声明', suggestion: '按依托单位要求补签字盖章的承诺书' })
-  }
-  if (!has('cv')) {
-    issues.push({ code: 'no_cv', severity: 'info', detail: '未找到申请人简历', suggestion: '部分项目类型需要简历，按指南确认' })
-  }
-  if (!has('cooperation')) {
-    issues.push({ code: 'no_cooperation', severity: 'info', detail: '未找到合作单位协议', suggestion: '如涉及合作单位，补充合作协议与分工说明；不涉及可忽略' })
-  }
-  if (!has('attachment')) {
-    issues.push({ code: 'no_attachments', severity: 'info', detail: '未找到代表性成果/附件', suggestion: '按指南要求附代表性成果清单' })
+  if (options.required?.recommendation !== undefined && !has('recommendation')) {
+    issues.push({
+      code: 'no_recommendation',
+      severity: options.required.recommendation,
+      detail: '未找到推荐信',
+      suggestion: '部分项目类型需要推荐信，按指南确认',
+    })
   }
   if (truncated) {
     issues.push({ code: 'materials_truncated', severity: 'info', detail: `材料扫描在 ${maxEntries} 个文件后停止`, suggestion: `提高 packMaxEntries（或工具参数 maxEntries）或缩小扫描目录；报告未覆盖全部文件` })

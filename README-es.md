@@ -25,9 +25,9 @@ Versión actual `0.2.0`.
 
 - **`grant_check`** — comprueba 26 elementos: título, resumen, **atributo de pregunta científica A/B/C/D**, justificación, objetivos, contenido, plan, ruta técnica, innovación, viabilidad, base de investigación, condiciones, solicitante/equipo, presupuesto, justificación presupuestaria, ética, datos compartidos, cupo y referencias, además de la pregunta científica clave, el plan anual, los resultados esperados, proyectos en curso/completados, unidades colaboradoras y código de solicitud. Distingue coincidencias en títulos de sección y en el cuerpo; informa cobertura, faltantes críticos, atributos, tipo de proyecto, marcadores, secciones duplicadas y secciones cortas o resúmenes largos. Escribe un registro REP v1 sellado con anclas de carácter y cita. Acepta `.md/.txt`; `.doc/.docx` si el Office kit está montado; los PDF quedan fuera (`dsh-doc-anchor`).
 - **`grant_budget`** — comprueba categorías, importes no negativos, duplicados, aritmética directo/indirecto/total, justificación por elemento y modo de suma global. Acepta `items`, texto de presupuesto (tabla Markdown o líneas como `设备费：35 万元`) o un archivo del espacio de trabajo. Las categorías y los límites opcionales de ratio indirecto los proporciona el llamador; se recomienda un objeto `policy` fechado. Categorías por defecto: **设备费, 业务费, 劳务费, 间接费用**.
-- **`grant_pack`** — escanea recursivamente un directorio de materiales con límites de entradas y profundidad: solicitud, presupuesto, aprobación ética, compromiso/declaración, CV, acuerdos de colaboración y anexos de resultados. Los faltantes se clasifican con sugerencias; un archivo puede tener varios tipos; SHA-256 opcional por archivo; exporta JSON + Markdown.
-- **`grant_report`** — combina la comprobación, el presupuesto opcional y los materiales opcionales en un informe sellado con Markdown, JSON, SARIF y el registro REP.
-- **`grant_crosscheck`** — compara los importes de presupuesto mencionados en el texto con un resultado de presupuesto y avisa si se validó un presupuesto que falta en el paquete de materiales.
+- **`grant_pack`** — escanea recursivamente un directorio de materiales con límites de entradas y profundidad: solicitud, presupuesto, aprobación ética, compromiso/declaración, CV, acuerdos de colaboración y anexos de resultados. Los faltantes se clasifican con sugerencias; un archivo puede tener varios tipos; SHA-256 opcional por archivo; exporta JSON + Markdown. Una política `requirements` fechada puede subir o bajar la severidad de faltantes para un tipo de proyecto.
+- **`grant_report`** — combina la comprobación, el presupuesto opcional, los materiales opcionales y las comprobaciones entre documentos en un informe sellado con Markdown, JSON, SARIF y el registro REP.
+- **`grant_crosscheck`** — compara los importes de presupuesto mencionados en el texto con un resultado de presupuesto, avisa si se validó un presupuesto que falta en el paquete de materiales y, cuando hay una solicitud legible, compara el nombre, el solicitante y el tipo del proyecto.
 - **`grant_eligibility`** — enumera datos a confirmar (edad, título, grado, institución, tipo de proyecto, proyectos activos, solicitudes del año, restricciones, unidades colaboradoras, situación laboral). Acepta un paquete de preguntas fechado; nunca decide elegibilidad ni cupo.
 - **Superficies opcionales** — skill `grant-cn`, comando `/grant` y tarjetas Web. En DSH 0.3.0-rc.3 el modo Chat limita las herramientas del modelo a búsqueda y descarga web; use Standard o PTC.
 
@@ -53,7 +53,7 @@ Críticos (faltante = warning): título, resumen, atributo de pregunta científi
 
 No críticos (faltante = info): condiciones de trabajo, solicitante/equipo, ética, datos compartidos, cupo, referencias, proyectos en curso, proyectos completados, unidades colaboradoras, código de solicitud.
 
-El paquete por defecto es `nsfc-starter@grant-cn/v0.2.0`; lleva `asOf`, nota de fuente, límites `abstractMaxChars` y `minSectionChars`, y una huella de contenido incluida en la identidad de la evidencia. Un paquete JSON propio puede sobrescribir elementos, filtros por tipo de proyecto y límites.
+El paquete por defecto es `nsfc-starter@grant-cn/v0.2.0`; lleva `asOf`, nota de fuente, límites `abstractMaxChars` y `minSectionChars`, y una huella de contenido incluida en la identidad de la evidencia. Un paquete JSON propio puede sobrescribir elementos, filtros por tipo de proyecto y límites. El paquete integrado aplica los mismos 26 elementos a todos los tipos; los arreglos `schemes` de un elemento personalizado seleccionan elementos por tipo.
 
 ## Herramientas
 
@@ -71,21 +71,21 @@ El paquete por defecto es `nsfc-starter@grant-cn/v0.2.0`; lleva `asOf`, nota de 
 
 ### `grant_pack`
 
-`{ path?, maxEntries?, depth?, hash? }` → `{ ok, materials, exports: { json, markdown } }`.
+`{ path?, maxEntries?, depth?, hash?, requirements? }` → `{ ok, materials, exports: { json, markdown } }`.
 
-`depth` es la profundidad máxima bajo la raíz (0 solo la raíz); `maxEntries` limita las visitas; `hash` calcula SHA-256 por archivo.
+`depth` es la profundidad máxima bajo la raíz (0 solo la raíz); `maxEntries` limita las visitas; `hash` calcula SHA-256 por archivo. `requirements` es `{ asOf, source?, scheme?, required: { kind: severity } }` y solo cambia la severidad de faltantes.
 
 ### `grant_report`
 
-`{ text? | path?, persist?, scheme?, checklist?, budget?, materials? }` → `{ ok, analysis, budget?, materials?, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`.
+`{ text? | path?, persist?, scheme?, checklist?, budget?, materials?, materialRequirements? }` → `{ ok, analysis, budget?, materials?, materialRequirements?, crosschecks, evidenceIds, reportId, exports: { markdown, json, sarif }, recordPath?, recordHash?, manifestHash? }`.
 
-`budget` usa la misma forma JSON que `grant_budget`; `materials` es una ruta de directorio. Los archivos se escriben en `<root>/exports/grant-report-<id>/`.
+`budget` usa la misma forma JSON que `grant_budget`; `materials` es una ruta de directorio; `materialRequirements` usa la forma de `requirements` de `grant_pack`. Los archivos se escriben en `<root>/exports/grant-report-<id>/`.
 
 ### `grant_crosscheck`
 
 `{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`.
 
-Solo compara cifras explícitas que pueda extraer (total/directo/indirecto con unidad); si no encuentra ninguna, lo dice. También puede avisar de que hay presupuesto validado pero no hay archivo de presupuesto en los materiales.
+Compara cifras explícitas que pueda extraer (total/directo/indirecto con unidad); si no encuentra ninguna, lo dice. También puede avisar de que hay presupuesto validado pero no hay archivo de presupuesto en los materiales, y comparar nombre, solicitante y tipo de proyecto cuando hay una solicitud legible.
 
 ### `grant_eligibility`
 
@@ -159,7 +159,7 @@ dsh --profile <name> --dump-config | grep dsh-grant-cn
 
 La imagen principal es la captura real histórica registrada en `capture.json` y `docs/assets/dsh-grant-cn-tool-card-2026-12-13.png` (captura v0.1.13, DSH v0.3.0-rc.1). Se conserva como captura real; la salida 0.2.0 es más rica porque los faltantes y la ruta del registro sellado ahora llegan al modelo y a la tarjeta.
 
-La suite tiene **40 pruebas en 6 archivos** (el resultado de la ejecución es la autoridad). Cubre numeración y títulos `（一）`/`（1）`, cobertura de 26 elementos, avisos de sección/cuerpo, paquetes de lista y filtros por tipo, aritmética y lectura de presupuestos, registros REP sellados y comprobaciones repetidas, recursión/hash/límites de materiales, conversión Office con kit falso, exportaciones del informe, comprobaciones entre documentos, preguntas de elegibilidad, comando `/grant`, contratos de error de herramientas y manifiesto del paquete.
+La suite tiene **42 pruebas en 7 archivos** (el resultado de la ejecución es la autoridad). Cubre numeración y títulos `（一）`/`（1）`, cobertura de 26 elementos, avisos de sección/cuerpo, paquetes de lista y filtros por tipo, aritmética y lectura de presupuestos, registros REP sellados y comprobaciones repetidas, recursión/hash/límites de materiales, conversión Office con kit falso, exportaciones del informe, comprobaciones entre documentos, preguntas de elegibilidad, comando `/grant`, contratos de error de herramientas, registro/render de la vista de cliente y manifiesto del paquete.
 
 No se reclama un benchmark: la verdad de referencia es "¿un humano también diría que falta este elemento?", que requiere un corpus adjudicado; la evidencia actual son fixtures unitarios.
 
@@ -168,7 +168,7 @@ No se reclama un benchmark: la verdad de referencia es "¿un humano también dir
 - Detección de palabras clave/títulos en chino; propuestas en inglés o mixtas pueden perderse.
 - Los PDF no se analizan; Word requiere el Office kit o conversión.
 - Las reglas de elegibilidad y cupo no se juzgan; la herramienta solo pide datos. Los números de política no están incluidos y deben venir de la guía vigente (use un objeto de política fechado).
-- El paquete de materiales se clasifica por nombre de archivo; no se inspecciona el contenido. Las comprobaciones entre documentos solo ven cifras explícitas en el texto.
+- El paquete de materiales se clasifica por nombre de archivo; no se inspecciona el contenido. Las comprobaciones entre documentos ven cifras explícitas y, cuando es posible, los campos de nombre, solicitante y tipo de proyecto de la solicitud.
 - No se comprueban legibilidad de figuras, fuentes, número de páginas u otros requisitos de formato.
 - El modo Chat de DSH excluye herramientas de modelo propias; use Standard o PTC.
 
