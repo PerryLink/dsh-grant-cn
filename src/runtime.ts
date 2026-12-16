@@ -871,14 +871,14 @@ export class GrantRuntime {
   /** Read the first text-readable application file in a materials pack for name/type checks. */
   private async applicationTextFor(
     materials: MaterialReport,
-    directory: { readonly absolute: string },
+    directory: { readonly absolute: string; readonly id: string },
     signal?: AbortSignal,
   ): Promise<{ readonly text: string; readonly path: string } | undefined> {
     for (const entry of materials.entries) {
       if (!entry.kinds.includes('application')) continue
       const lower = entry.path.toLowerCase()
       if (lower.endsWith('.pdf')) continue
-      const relative = path.relative(this.config.workspaceRoot, path.join(directory.absolute, ...entry.path.split('/')))
+      const relative = directory.id === '' || directory.id === '.' ? entry.path : `${directory.id}/${entry.path}`
       if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) continue
       try {
         const file = await this.resolveFile(relative)
@@ -923,7 +923,7 @@ export class GrantRuntime {
     const evidenceIds: string[] = []
     let budget: BudgetResult | undefined
     let materials: MaterialReport | undefined
-    let materialsDirectory: { readonly absolute: string } | undefined
+    let materialsDirectory: { readonly absolute: string; readonly id: string } | undefined
     if (inspected.evidenceId !== undefined) evidenceIds.push(inspected.evidenceId)
     if (request.budget !== undefined) {
       budget = await this.budget(request.budget, signal)
@@ -1063,7 +1063,7 @@ export class GrantRuntime {
     }, false, false, signal)
     const budget = request.budget === undefined ? undefined : await this.budget(request.budget, signal)
     let materials: MaterialReport | undefined
-    let materialsDirectory: { readonly absolute: string } | undefined
+    let materialsDirectory: { readonly absolute: string; readonly id: string } | undefined
     if (request.materials !== undefined) {
       const directory = await this.resolveDirectory(request.materials)
       materialsDirectory = directory

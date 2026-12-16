@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
+### Fixed
+
+- Cross-document checks that read the materials application file now resolve its workspace-relative path from the resolved directory ID instead of comparing two possibly different workspace-root spellings. This fixes the missing project-name/applicant/type checks on macOS `/private/var` and Windows temp/junction paths. Added a symlinked-workspace regression test.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

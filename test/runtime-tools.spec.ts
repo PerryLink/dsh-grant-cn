@@ -3,7 +3,7 @@
  * @module test/runtime-tools.spec
  */
 
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { validateRep } from '@perrylink/dsh-research-core'
@@ -222,6 +222,22 @@ describe('runtime', () => {
       text: '研究期限：2027年1月至2029年12月\n\n## 年度研究计划\n2027年：启动；2030年：随访。\n',
     })
     expect(periodMismatch.checks.some(check => check.code === 'research-period-mismatch')).toBe(true)
+    const link = `${workspace}-link`
+    await symlink(workspace, link, process.platform === 'win32' ? 'junction' : 'dir')
+    try {
+      const linked = new GrantRuntime({
+        config: resolveConfig({ workspaceRoot: link, root: store }),
+        now: () => AT,
+      })
+      const result = await linked.crosscheck({
+        text: '项目名称：测试\n申请人：张三\n面上项目。\n项目总经费 41 万元。\n',
+        budget,
+        materials: 'material-without-budget',
+      })
+      expect(result.checks.some(check => check.code === 'project-name-mismatch')).toBe(true)
+    } finally {
+      await rm(link, { recursive: true, force: true })
+    }
   })
 })
 

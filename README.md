@@ -6,7 +6,7 @@
 
 # dsh-grant-cn
 
-Current version `0.2.0`.
+Current version `0.2.1`.
 
 **Before you submit: is the checklist actually there, is the budget arithmetic right, is the materials pack assembled, and do the numbers agree?**
 
