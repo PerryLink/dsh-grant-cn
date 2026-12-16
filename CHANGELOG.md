@@ -9,6 +9,7 @@
 - `grant_report`: combines the checklist, an optional budget check, an optional materials scan and cross-document checks into one sealed self-check report with Markdown, JSON and SARIF exports.
 - `grant_crosscheck`: compares explicit budget numbers in the proposal with a budget result and reports a validated budget missing from the materials pack.
 - `grant_crosscheck` also compares the project name, applicant and project type when the materials pack contains a text-readable application file.
+- `grant_crosscheck` flags annual-plan years that fall outside an explicitly declared research period.
 - `grant_eligibility`: collects eligibility/quota facts as questions, with an optional dated question policy; it never returns an eligibility verdict.
 - Default starter checklist expanded to 26 items (key scientific question, annual plan, expected results, ongoing/completed projects, cooperating units and application code); checklist items can be filtered by project type.
 - Checklist packs: JSON `checklist` path with `id`, `version`, `asOf`, `source`, `limits` and a content fingerprint; check evidence identity includes the pack.

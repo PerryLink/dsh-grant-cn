@@ -27,7 +27,7 @@ Versión actual `0.2.0`.
 - **`grant_budget`** — comprueba categorías, importes no negativos, duplicados, aritmética directo/indirecto/total, justificación por elemento y modo de suma global. Acepta `items`, texto de presupuesto (tabla Markdown o líneas como `设备费：35 万元`) o un archivo del espacio de trabajo. Las categorías y los límites opcionales de ratio indirecto los proporciona el llamador; se recomienda un objeto `policy` fechado. Categorías por defecto: **设备费, 业务费, 劳务费, 间接费用**.
 - **`grant_pack`** — escanea recursivamente un directorio de materiales con límites de entradas y profundidad: solicitud, presupuesto, aprobación ética, compromiso/declaración, CV, acuerdos de colaboración y anexos de resultados. Los faltantes se clasifican con sugerencias; un archivo puede tener varios tipos; SHA-256 opcional por archivo; exporta JSON + Markdown. Una política `requirements` fechada puede subir o bajar la severidad de faltantes para un tipo de proyecto.
 - **`grant_report`** — combina la comprobación, el presupuesto opcional, los materiales opcionales y las comprobaciones entre documentos en un informe sellado con Markdown, JSON, SARIF y el registro REP.
-- **`grant_crosscheck`** — compara los importes de presupuesto mencionados en el texto con un resultado de presupuesto, avisa si se validó un presupuesto que falta en el paquete de materiales y, cuando hay una solicitud legible, compara el nombre, el solicitante y el tipo del proyecto.
+- **`grant_crosscheck`** — compara los importes de presupuesto mencionados en el texto con un resultado de presupuesto, avisa si se validó un presupuesto que falta en el paquete de materiales y, cuando hay una solicitud legible, compara el nombre, el solicitante y el tipo del proyecto, y comprueba los años del plan anual frente al periodo declarado.
 - **`grant_eligibility`** — enumera datos a confirmar (edad, título, grado, institución, tipo de proyecto, proyectos activos, solicitudes del año, restricciones, unidades colaboradoras, situación laboral). Acepta un paquete de preguntas fechado; nunca decide elegibilidad ni cupo.
 - **Superficies opcionales** — skill `grant-cn`, comando `/grant` y tarjetas Web. En DSH 0.3.0-rc.3 el modo Chat limita las herramientas del modelo a búsqueda y descarga web; use Standard o PTC.
 
@@ -85,7 +85,7 @@ El paquete por defecto es `nsfc-starter@grant-cn/v0.2.0`; lleva `asOf`, nota de 
 
 `{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`.
 
-Compara cifras explícitas que pueda extraer (total/directo/indirecto con unidad); si no encuentra ninguna, lo dice. También puede avisar de que hay presupuesto validado pero no hay archivo de presupuesto en los materiales, y comparar nombre, solicitante y tipo de proyecto cuando hay una solicitud legible.
+Compara cifras explícitas que pueda extraer (total/directo/indirecto con unidad); si no encuentra ninguna, lo dice. También puede avisar de que hay presupuesto validado pero no hay archivo de presupuesto en los materiales, y comparar nombre, solicitante y tipo de proyecto cuando hay una solicitud legible, y marcar años del plan anual fuera del periodo declarado.
 
 ### `grant_eligibility`
 
@@ -168,7 +168,7 @@ No se reclama un benchmark: la verdad de referencia es "¿un humano también dir
 - Detección de palabras clave/títulos en chino; propuestas en inglés o mixtas pueden perderse.
 - Los PDF no se analizan; Word requiere el Office kit o conversión.
 - Las reglas de elegibilidad y cupo no se juzgan; la herramienta solo pide datos. Los números de política no están incluidos y deben venir de la guía vigente (use un objeto de política fechado).
-- El paquete de materiales se clasifica por nombre de archivo; no se inspecciona el contenido. Las comprobaciones entre documentos ven cifras explícitas y, cuando es posible, los campos de nombre, solicitante y tipo de proyecto de la solicitud.
+- El paquete de materiales se clasifica por nombre de archivo; no se inspecciona el contenido. Las comprobaciones entre documentos ven cifras explícitas y, cuando es posible, los campos de nombre, solicitante y tipo cuando son legibles, y los años del plan anual frente al periodo declarado.
 - No se comprueban legibilidad de figuras, fuentes, número de páginas u otros requisitos de formato.
 - El modo Chat de DSH excluye herramientas de modelo propias; use Standard o PTC.
 

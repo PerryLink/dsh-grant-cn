@@ -214,6 +214,14 @@ describe('runtime', () => {
     expect(changed.checks.some(check => check.code === 'project-name-mismatch')).toBe(true)
     expect(changed.checks.some(check => check.code === 'applicant-mismatch')).toBe(true)
     expect(changed.checks.some(check => check.code === 'scheme-mismatch')).toBe(true)
+    const periodMatch = await runtime().crosscheck({
+      text: '研究期限：2027年1月至2029年12月\n\n## 年度研究计划\n2027年：启动；2028年：随访；2029年：总结。\n',
+    })
+    expect(periodMatch.checks.some(check => check.code === 'research-period-match')).toBe(true)
+    const periodMismatch = await runtime().crosscheck({
+      text: '研究期限：2027年1月至2029年12月\n\n## 年度研究计划\n2027年：启动；2030年：随访。\n',
+    })
+    expect(periodMismatch.checks.some(check => check.code === 'research-period-mismatch')).toBe(true)
   })
 })
 

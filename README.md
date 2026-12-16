@@ -27,7 +27,7 @@ Current version `0.2.0`.
 - **`grant_budget`** — checks categories, non-negative amounts, duplicates, direct/indirect/total arithmetic, per-item budget basis, and a lump-sum mode. It accepts structured items, budget text (a Markdown/pipe table or lines such as `设备费：35 万元`) or a workspace file. Categories and optional indirect-ratio limits are caller-supplied; a dated `policy` object is the recommended carrier. Default categories: **设备费 equipment, 业务费 operations, 劳务费 labour, 间接费用 indirect**.
 - **`grant_pack`** — scans a materials directory recursively with explicit entry/depth limits: application text, budget sheet, ethics approval, commitment/declaration, CV, cooperation agreements, representative-output attachments. Empty rules are graded with advice; each file can match multiple kinds; optional SHA-256 per file; JSON + Markdown exports. A dated `requirements` policy can raise/lower missing-item severities for a project type.
 - **`grant_report`** — combines check, optional budget, optional materials and cross-document checks into one sealed self-check report, with Markdown, JSON and SARIF exports and the sealed REP record.
-- **`grant_crosscheck`** — compares budget numbers stated in the proposal with a budget result, warns when a budget was validated but is missing from the materials pack, and (when a text-readable application file is in the pack) compares the project name, applicant and project type.
+- **`grant_crosscheck`** — compares budget numbers stated in the proposal with a budget result, warns when a budget was validated but is missing from the materials pack, and (when a text-readable application file is in the pack) compares the project name, applicant and project type, and checks annual-plan years against the declared research period.
 - **`grant_eligibility`** — lists facts to confirm (age, title, degree, institution, project type, active projects, applications this year, restricted status, cooperating units, employment status). It accepts a dated question policy; it never decides eligibility or quota.
 - **Optional surfaces** — a runtime `grant-cn` skill, a `/grant` command and Web tool-result cards. DSH 0.3.0-rc.3 Chat mode limits model tools to Web search and fetch; use Standard or PTC for the grant tools.
 
@@ -85,7 +85,7 @@ The default pack is `nsfc-starter@grant-cn/v0.2.0`; it carries `asOf`, a source 
 
 `{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`.
 
-It compares explicit budget numbers it can extract (total/direct/indirect, with units); if none are found it says so. It can also report that a budget was checked but no budget file is in the materials pack, and compare project name/applicant/project type when the materials pack contains a text-readable application file.
+It compares explicit budget numbers it can extract (total/direct/indirect, with units); if none are found it says so. It can also report that a budget was checked but no budget file is in the materials pack, compare project name/applicant/project type when the materials pack contains a text-readable application file, and flag annual-plan years outside an explicitly declared research period.
 
 ### `grant_eligibility`
 
@@ -168,7 +168,7 @@ No benchmark is claimed: the ground truth is "would a human also call this item 
 - Chinese keyword/heading detection; English or mixed-language proposals will be missed in part.
 - PDFs are not parsed; Word requires the Office kit or conversion.
 - Eligibility and quota rules are not judged; the tool only asks for facts. Policy numbers are not bundled and must come from the current guide (use a dated policy object).
-- The materials pack is classified by file name; content is not inspected. Cross-file checks see explicit numeric claims and, when readable, the project-name/applicant/project-type fields of the application file.
+- The materials pack is classified by file name; content is not inspected. Cross-file checks see explicit numeric claims, the project-name/applicant/project-type fields when readable, and annual-plan years against the declared research period.
 - Figure legibility, fonts, page counts and other formatting requirements are not checked.
 - DSH Chat mode excludes custom model tools; use Standard or PTC.
 

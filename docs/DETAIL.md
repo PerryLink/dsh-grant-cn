@@ -8,7 +8,7 @@ Preflight checks for Chinese grant applications inside DeepSeek Harness. The plu
 - `grant_budget` — structured budget, budget text or a workspace file. Checks categories, arithmetic, per-item basis and a lump-sum mode; optional indirect-ratio limits come from a dated `policy` object.
 - `grant_pack` — recursive materials scan with entry/depth limits, multi-kind matching and optional SHA-256; JSON and Markdown exports. A dated `requirements` policy can change missing-item severities for a project type.
 - `grant_report` — combines the check, optional budget, optional materials and cross-document checks into one sealed report with Markdown/JSON/SARIF exports.
-- `grant_crosscheck` — compares explicit budget numbers, and (with a text-readable application file in the pack) the project name, applicant and type; notes a validated budget missing from the materials pack.
+- `grant_crosscheck` — compares explicit budget numbers, the project name/applicant/type (with a text-readable application file in the pack) and annual-plan years against the declared period; notes a validated budget missing from the materials pack.
 - `grant_eligibility` — asks the facts needed for eligibility/quota checks, optionally from a dated question policy; never decides eligibility.
 
 Optional surfaces appear only when the host profile provides their services: a `grant-cn` runtime skill, a `/grant` command and Web tool-result cards.

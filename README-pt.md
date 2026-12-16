@@ -27,7 +27,7 @@ Versão atual `0.2.0`.
 - **`grant_budget`** — verifica categorias, valores não negativos, duplicados, aritmética direto/indireto/total, justificativa por item e modo de soma global. Aceita `items`, texto de orçamento (tabela Markdown ou linhas como `设备费：35 万元`) ou arquivo do workspace. Categorias e limites opcionais de proporção indireta são fornecidos pelo chamador; recomenda-se um objeto `policy` datado. Categorias padrão: **设备费, 业务费, 劳务费, 间接费用**.
 - **`grant_pack`** — varre recursivamente um diretório de materiais com limites de entradas e profundidade: proposta, orçamento, aprovação ética, compromisso/declaração, CV, acordos de cooperação e anexos de resultados. Faltantes são classificados com sugestões; um arquivo pode ter vários tipos; SHA-256 opcional por arquivo; exporta JSON + Markdown. Uma política `requirements` datada pode subir/baixar a severidade de faltantes para um tipo de projeto.
 - **`grant_report`** — combina verificação, orçamento opcional, materiais opcionais e verificações entre documentos em um relatório selado com Markdown, JSON, SARIF e o registro REP.
-- **`grant_crosscheck`** — compara números de orçamento citados no texto com um resultado de orçamento, avisa quando um orçamento validado não está no pacote de materiais e, quando há uma solicitação legível, compara o nome, o solicitante e o tipo do projeto.
+- **`grant_crosscheck`** — compara números de orçamento citados no texto com um resultado de orçamento, avisa quando um orçamento validado não está no pacote de materiais e, quando há uma solicitação legível, compara o nome, o solicitante e o tipo do projeto, e verifica os anos do plano anual contra o período declarado.
 - **`grant_eligibility`** — lista fatos a confirmar (idade, título, grau, instituição, tipo de projeto, projetos ativos, solicitações no ano, restrições, unidades cooperadoras, situação de vínculo). Aceita um pacote de perguntas datado; nunca decide elegibilidade ou cota.
 - **Superfícies opcionais** — skill `grant-cn`, comando `/grant` e cartões Web. No DSH 0.3.0-rc.3 o modo Chat limita as ferramentas do modelo a busca e download Web; use Standard ou PTC.
 
@@ -85,7 +85,7 @@ O pacote padrão é `nsfc-starter@grant-cn/v0.2.0`; traz `asOf`, nota de fonte, 
 
 `{ text? | path?, scheme?, checklist?, budget?, materials? }` → `{ ok, checks, analysis, budget?, materials? }`.
 
-Compara números explícitos que consegue extrair (total/direto/indireto com unidade); se não encontrar, diz isso. Também pode avisar que há orçamento validado mas não há arquivo de orçamento nos materiais, e comparar nome, solicitante e tipo do projeto quando há uma solicitação legível.
+Compara números explícitos que consegue extrair (total/direto/indireto com unidade); se não encontrar, diz isso. Também pode avisar que há orçamento validado mas não há arquivo de orçamento nos materiais, e comparar nome, solicitante e tipo do projeto quando há uma solicitação legível, e sinalizar anos do plano anual fora do período declarado.
 
 ### `grant_eligibility`
 
@@ -168,7 +168,7 @@ Não se reclama benchmark: a verdade de referência é "um humano também diria 
 - Detecção de palavras-chave/títulos em chinês; propostas em inglês ou mistas podem ser perdidas.
 - PDF não é analisado; Word exige o Office kit ou conversão.
 - Regras de elegibilidade e cota não são julgadas; a ferramenta só pede fatos. Números de política não são incluídos e devem vir do guia vigente (use um objeto de política datado).
-- O pacote de materiais é classificado por nome de arquivo; o conteúdo não é inspecionado. Verificações entre documentos veem números explícitos e, quando possível, os campos de nome, solicitante e tipo do projeto da solicitação.
+- O pacote de materiais é classificado por nome de arquivo; o conteúdo não é inspecionado. Verificações entre documentos veem números explícitos e, quando possível, os campos de nome, solicitante e tipo quando legíveis, e os anos do plano anual contra o período declarado.
 - Legibilidade de figuras, fontes, número de páginas e outros requisitos de formato não são verificados.
 - O modo Chat do DSH exclui ferramentas de modelo próprias; use Standard ou PTC.
 

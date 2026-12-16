@@ -6,7 +6,7 @@
  */
 
 import type { BudgetResult } from './budget.ts'
-import { detectScheme } from './analyze.ts'
+import { detectScheme, splitSections } from './analyze.ts'
 import type { MaterialReport } from './pack.ts'
 
 /** One cross-document check. */
@@ -103,6 +103,23 @@ function labelOf(pathValue: string | undefined): string {
   return pathValue === undefined ? '材料包申请书' : `材料包申请书 ${pathValue}`
 }
 
+/** Extract the declared project period as a year range, when both ends are explicit. */
+function researchPeriod(text: string): { readonly start: number; readonly end: number } | undefined {
+  const match = /(?:研究期限|项目起止时间|研究起止时间|项目期限|研究期限为)\s*[：:]?\s*([^\n]{1,80})/u.exec(text)
+  if (match === null) return undefined
+  const years = [...match[1]!.matchAll(/\b(20\d{2})\b/gu)].map(found => Number(found[1]))
+  if (years.length < 2) return undefined
+  return { start: Math.min(...years), end: Math.max(...years) }
+}
+
+/** Extract years explicitly listed in the annual-plan section. */
+function annualPlanYears(text: string): number[] {
+  const section = splitSections(text).find(entry => entry.name === 'annual-plan')
+  if (section === undefined) return []
+  const body = text.slice(section.contentStart, section.end)
+  return [...new Set([...body.matchAll(/\b(20\d{2})\b/gu)].map(found => Number(found[1])))]
+}
+
 /**
  * Run cross-document checks.
  * @param text - proposal text.
@@ -182,6 +199,18 @@ export function crossCheck(
       code: 'application-text-unavailable',
       status: 'skipped',
       detail: '材料包中没有可读取的申请书文本（可能只有 PDF、Office 转换不可用或没有申请书），未比较项目名称/类型',
+    })
+  }
+  const period = researchPeriod(text)
+  const planYears = annualPlanYears(text)
+  if (period !== undefined && planYears.length > 0) {
+    const outside = planYears.filter(year => year < period.start || year > period.end)
+    checks.push({
+      code: outside.length === 0 ? 'research-period-match' : 'research-period-mismatch',
+      status: outside.length === 0 ? 'pass' : 'warn',
+      detail: outside.length === 0
+        ? `研究期限 ${period.start}–${period.end}；年度计划年份 ${planYears.join('、')} 均在期限内`
+        : `研究期限 ${period.start}–${period.end}，但年度计划包含期限外年份 ${outside.join('、')}`,
     })
   }
   return checks
