@@ -6,7 +6,7 @@
 
 # dsh-grant-cn
 
-当前版本 `0.2.1`。
+当前版本 `0.2.2`。
 
 **投稿/申报前：本子的清单是否真的齐、预算算术是否对、材料包是否装好、正文数字与预算是否一致？**
 
@@ -123,7 +123,7 @@ dsh-rep-verify <record.rep.json> --objects <REP 存储>/objects
 
 | | |
 |---|---|
-| DeepSeek Harness | **`dsh-v0.3.0-rc.3`**；2026-12-16 用 0.3.0-rc.3 工具链跑过包级门禁，并在隔离 web profile 中安装、启动验证（客户端模块进入启动图）。Chat 模式隐藏自定义工具，请用 Standard 或 PTC。 |
+| DeepSeek Harness | **`dsh-v0.3.0-rc.4`**；2026-12-18 用 0.3.0-rc.4 工具链跑过包级门禁，并在隔离 web profile 中安装、启动验证（客户端模块进入启动图）。Chat 模式隐藏自定义工具，请用 Standard 或 PTC。 |
 | Node | `^22.19.0 \|\| >=24.9.0`（实测 `24.22.3`），仅 ESM |
 | Peer 依赖 | `@perrylink/dsh-research-core ^0.1.0`；`@deepseek-ai/dsh-error`；`@deepseek-ai/dsh-tools`；`@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`；`@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
 | 运行时依赖 | **零** |

@@ -6,7 +6,7 @@
 
 # dsh-grant-cn
 
-Versão atual `0.2.1`.
+Versão atual `0.2.2`.
 
 **Antes de enviar: a lista de verificação está realmente completa, a aritmética do orçamento está certa, o pacote de materiais está montado e os números concordam?**
 
@@ -123,7 +123,7 @@ Falhas esperadas são lançadas como subclasse de `HarnessError`; argumentos cru
 
 | | |
 |---|---|
-| DeepSeek Harness | **`dsh-v0.3.0-rc.3`**; a porta do pacote foi executada com a cadeia de ferramentas 0.3.0-rc.3 e uma instalação/inicialização isolada do perfil web em 2026-12-16. O modo Chat oculta ferramentas próprias; use Standard ou PTC. |
+| DeepSeek Harness | **`dsh-v0.3.0-rc.4`**; a porta do pacote foi executada com a cadeia de ferramentas 0.3.0-rc.4 e uma instalação/inicialização isolada do perfil web em 2026-12-18. O modo Chat oculta ferramentas próprias; use Standard ou PTC. |
 | Node | `^22.19.0 \|\| >=24.9.0` (testado `24.22.3`), somente ESM |
 | Peers | `@perrylink/dsh-research-core ^0.1.0`; `@deepseek-ai/dsh-error`; `@deepseek-ai/dsh-tools`; `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`; `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
 | Dependências de execução | **zero** |

@@ -6,7 +6,7 @@
 
 # dsh-grant-cn
 
-Current version `0.2.1`.
+Current version `0.2.2`.
 
 **Before you submit: is the checklist actually there, is the budget arithmetic right, is the materials pack assembled, and do the numbers agree?**
 
@@ -123,7 +123,7 @@ Expected failures are thrown as a `HarnessError` subclass; bad cross-field argum
 
 | | |
 |---|---|
-| DeepSeek Harness | **`dsh-v0.3.0-rc.3`**; the package gate ran with the 0.3.0-rc.3 toolchain and an isolated web-profile install/boot on 2026-12-16. Chat mode hides custom tools; use Standard or PTC. |
+| DeepSeek Harness | **`dsh-v0.3.0-rc.4`**; the package gate ran with the 0.3.0-rc.4 toolchain and an isolated web-profile install/boot on 2026-12-18. Chat mode hides custom tools; use Standard or PTC. |
 | Node | `^22.19.0 \|\| >=24.9.0` (tested `24.22.3`), ESM only |
 | Peers | `@perrylink/dsh-research-core ^0.1.0`; `@deepseek-ai/dsh-error`; `@deepseek-ai/dsh-tools`; `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`; `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
 | Runtime dependencies | **zero** |
