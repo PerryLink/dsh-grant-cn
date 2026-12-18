@@ -2,6 +2,6 @@
   "meta": {
     "title": "中文基金申请书提交前检查",
     "description": "中文基金申请书提交前 preflight：26 项起步清单、章节感知分析、预算算术与文本解析、递归材料包扫描、跨文件检查与密封自查报告。关键词/结构清单，不是评审结论。",
-    "detail": "docs/DETAIL-zh.md"
+    "detail": "docs/DETAIL.zh.md"
   }
 }

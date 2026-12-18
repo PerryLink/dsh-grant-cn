@@ -9,7 +9,7 @@ const fail = message => {
   console.error(`verify-package: ${message}`)
   process.exit(1)
 }
-for (const file of ['lib/index.js', 'lib/index.d.ts', 'client.js', 'cordis.patch.yml', 'README.md', 'README-zh.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL-zh.md']) {
+for (const file of ['lib/index.js', 'lib/index.d.ts', 'client.js', 'cordis.patch.yml', 'README.md', 'README-zh.md', 'CHANGELOG.md', 'LICENSE', 'docs/DETAIL.md', 'docs/DETAIL.zh.md', 'docs/DETAIL-NOTES.md', 'docs/DETAIL-NOTES.zh.md']) {
   if (!existsSync(path.join(root, file))) fail(`missing ${file} (run pnpm run build)`)
 }
 for (const entry of ['lib', 'src', 'client.js', 'cordis.patch.yml']) {
@@ -29,7 +29,7 @@ if (peers['@deepseek-ai/dsh-tools'] === undefined) fail('the tool registry must 
 if (peers['@deepseek-ai/dsh-error'] === undefined) fail('the DSH error package must be declared as a peer')
 const en = JSON.parse(readFileSync(path.join(root, 'locale/en.json'), 'utf8'))
 const zh = JSON.parse(readFileSync(path.join(root, 'locale/zh.json'), 'utf8'))
-for (const [file, locale] of [['docs/DETAIL.md', en], ['docs/DETAIL-zh.md', zh]]) {
+for (const [file, locale] of [['docs/DETAIL.md', en], ['docs/DETAIL.zh.md', zh]]) {
   if (locale?.meta?.detail !== file) fail(`locale meta.detail must point at ${file}`)
   if (!existsSync(path.join(root, file))) fail(`missing detail document ${file}`)
 }

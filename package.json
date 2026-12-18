@@ -35,8 +35,10 @@
     "LICENSE",
     "SECURITY.md",
     "docs/assets/*",
+    "docs/DETAIL-NOTES.md",
+    "docs/DETAIL-NOTES.zh.md",
     "docs/DETAIL.md",
-    "docs/DETAIL-zh.md",
+    "docs/DETAIL.zh.md",
     "THIRD_PARTY_NOTICES.md",
     "locale/*.json",
     "icon.png"
