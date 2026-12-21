@@ -6,7 +6,7 @@
 
 # dsh-grant-cn
 
-Versão atual `0.2.3`.
+Versão atual `0.2.4`.
 
 **Antes de enviar: a lista de verificação está realmente completa, a aritmética do orçamento está certa, o pacote de materiais está montado e os números concordam?**
 
