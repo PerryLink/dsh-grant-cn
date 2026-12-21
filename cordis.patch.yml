@@ -3,7 +3,7 @@
 # Every key below is a Config field (Schemastery schema); invalid values fail the
 # profile load loudly. All checks are local; nothing is uploaded.
 - insert:
-    - id: dsh-grant-cn
+    - id: perrylink-grant-cn
       name: dsh-grant-cn
       config:
         enabled: true
