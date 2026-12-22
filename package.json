@@ -1,7 +1,7 @@
 {
   "name": "dsh-grant-cn",
   "version": "0.2.5",
-  "description": "中文基金申请书提交前检查（DeepSeek Harness）：可配置清单包（起步清单含官方正文提纲常用项）、章节/占位符/摘要长度检查、预算算术与文本解析、递归材料包扫描与哈希、.doc/.docx 转换、合并自查报告与密封 REP 证据、可选 /grant 命令、skill 与 Web 工具结果卡片。关键词与结构清单，不是评审结论。",
+  "description": "中文基金申请书提交前检查插件（DeepSeek Harness）：提供 26 项可配置起步清单、章节与占位符检查、预算算术与文本解析、递归材料包扫描与哈希、跨文件核对、密封 REP 自查报告，以及可选 /grant 命令与 Web 工具卡片。",
   "author": "PerryLink contributors",
   "repository": {
     "type": "git",
@@ -34,11 +34,8 @@
     "README-zh.md",
     "LICENSE",
     "SECURITY.md",
+    "docs/*.md",
     "docs/assets/*",
-    "docs/DETAIL-NOTES.md",
-    "docs/DETAIL-NOTES.zh.md",
-    "docs/DETAIL.md",
-    "docs/DETAIL.zh.md",
     "THIRD_PARTY_NOTICES.md",
     "locale/*.json",
     "icon.png"
@@ -59,7 +56,6 @@
     }
   },
   "keywords": [
-    "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "research",
@@ -68,7 +64,6 @@
     "基金",
     "预算",
     "checklist",
-    "docx",
     "sealed-report"
   ],
   "engines": {

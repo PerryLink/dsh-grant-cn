@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "CN Grant Preflight",
-    "description": "Preflight a Chinese grant proposal: 26-item checklist, section-aware analysis, budget arithmetic and text parsing, recursive materials scan, cross-document checks and a sealed self-check report. A keyword/structure checklist, not a review verdict.",
+    "title": "Chinese Grant Application Preflight",
+    "description": "Pre-submission check for Chinese grant proposals with a 26-item starter checklist, section-aware analysis, budget arithmetic and text parsing, recursive materials scanning, cross-document checks, and sealed REP reports.",
     "detail": "docs/DETAIL.md"
   }
 }
