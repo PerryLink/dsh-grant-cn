@@ -24,7 +24,7 @@ for (const service of ['@deepseek-ai/dsh-client-locale', '@deepseek-ai/dsh-clien
 }
 if (Object.keys(pkg.dependencies ?? {}).length !== 0) fail('runtime dependencies must stay empty')
 const peers = pkg.peerDependencies ?? {}
-if (peers['@perrylink/dsh-research-core'] === undefined) fail('the REP core package must be declared as a peer')
+if (peers['dsh-research-core'] === undefined) fail('the REP core package must be declared as a peer')
 if (peers['@deepseek-ai/dsh-tools'] === undefined) fail('the tool registry must be declared as a peer')
 if (peers['@deepseek-ai/dsh-error'] === undefined) fail('the DSH error package must be declared as a peer')
 const en = JSON.parse(readFileSync(path.join(root, 'locale/en.json'), 'utf8'))

@@ -6,7 +6,7 @@
 
 # dsh-grant-cn
 
-वर्तमान संस्करण `0.2.4`।
+वर्तमान संस्करण `0.2.5`।
 
 **सबमिट से पहले: क्या चेकलिस्ट वास्तव में मौजूद है, बजट की गणना सही है, सामग्री पैक तैयार है, और संख्याएँ मेल खाती हैं?**
 
@@ -125,11 +125,11 @@ dsh-rep-verify <record.rep.json> --objects <REP store>/objects
 |---|---|
 | DeepSeek Harness | **`dsh-v0.3.0-rc.4`**; 2026-12-18 को 0.3.0-rc.4 टूलचेन से पैकेज गेट और एक पृथक web profile में इंस्टॉल/बूट किया गया। Chat मोड कस्टम टूल छिपाता है; Standard या PTC उपयोग करें। |
 | Node | `^22.19.0 \|\| >=24.9.0` (परीक्षित `24.22.3`), केवल ESM |
-| Peers | `@perrylink/dsh-research-core ^0.1.0`; `@deepseek-ai/dsh-error`; `@deepseek-ai/dsh-tools`; `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`; `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
+| Peers | `dsh-research-core ^0.1.0`; `@deepseek-ai/dsh-error`; `@deepseek-ai/dsh-tools`; `@deepseek-ai/cordis ^4.0.5-alpha.1 \|\| ~4.2.0-alpha.3`; `@deepseek-ai/schemastery ^3.18.5-alpha.1 \|\| ~3.20.0-alpha.3` |
 | रनटाइम निर्भरताएँ | **शून्य** |
 
 ```sh
-dsh plugin --profile <name> add @perrylink/dsh-research-core dsh-grant-cn
+dsh plugin --profile <name> add dsh-research-core dsh-grant-cn
 dsh --profile <name> --dump-config | grep dsh-grant-cn
 ```
 

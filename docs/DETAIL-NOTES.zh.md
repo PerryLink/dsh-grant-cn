@@ -16,7 +16,7 @@
 ## 安装
 
 ```sh
-dsh plugin --profile <name> add @perrylink/dsh-research-core dsh-grant-cn
+dsh plugin --profile <name> add dsh-research-core dsh-grant-cn
 ```
 
 Word 转换和可选 `ctx.researchEvidence` store 依赖 profile 挂载的服务。没有 Office kit 时，请先把文档转成 `.md`/`.txt`。PDF 不在这里解析，请用 `dsh-doc-anchor`。

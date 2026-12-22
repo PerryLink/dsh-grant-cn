@@ -16,7 +16,7 @@ Optional surfaces appear only when the host profile provides their services: a `
 ## Install
 
 ```sh
-dsh plugin --profile <name> add @perrylink/dsh-research-core dsh-grant-cn
+dsh plugin --profile <name> add dsh-research-core dsh-grant-cn
 ```
 
 The Word conversion and the optional `ctx.researchEvidence` store depend on the services mounted by the profile. Without an Office kit, convert the document to `.md`/`.txt` first. PDFs are not parsed here; use `dsh-doc-anchor`.

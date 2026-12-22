@@ -23,7 +23,7 @@ import {
   type SealResult,
   type Snapshot,
   type VerifyRecordOptions,
-} from '@perrylink/dsh-research-core'
+} from 'dsh-research-core'
 import type { ResolvedConfig } from './config.ts'
 import { analyzeGrant, type GrantAnalysis } from './analyze.ts'
 import { checkBudget, type BudgetItem, type BudgetPolicy, type BudgetResult } from './budget.ts'
