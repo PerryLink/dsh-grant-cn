@@ -1,6 +1,6 @@
 {
   "name": "dsh-grant-cn",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "中文基金申请书提交前检查插件（DeepSeek Harness）：提供 26 项可配置起步清单、章节与占位符检查、预算算术与文本解析、递归材料包扫描与哈希、跨文件核对、密封 REP 自查报告，以及可选 /grant 命令与 Web 工具卡片。",
   "author": "PerryLink contributors",
   "repository": {
