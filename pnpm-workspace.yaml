@@ -5,6 +5,7 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAgeExclude:
+  - '@deepseek-ai/*'
   # The DSH 0.3.0 prerelease packages and the vendored Cordis/Schemastery
   # family may fall inside the registry's minimum-release-age window.
   - '@deepseek-ai/*'
