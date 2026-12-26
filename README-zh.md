@@ -24,7 +24,9 @@
 dsh plugin --profile <name> add dsh-research-core dsh-grant-cn
 ```
 
-对申报书文本（`.md`/`.txt`，挂载可选 DSH Office 套件时支持 `.doc`/`.docx`）运行 `grant_check`，调用 `grant_budget` 核对预算，用 `grant_pack` 扫描附件目录，或通过 `grant_report`（及 `/grant report <path>`）一键生成综合自查报告。
+对申报书文本（`.md`/`.txt`，挂载可选 DSH Office 套件时支持 `.doc`/`.docx`）运行 `grant_check`，调用 `grant_budget` 核对预算，用 `grant_pack` 扫描附件目录，或通过 `grant_report`（及 `/grant report <path>`）一键生成综合自查报告（例如直接发送：“用 `grant_check` 检查 `./proposal.md`，列出缺失的清单项和占位符告警”）。
+
+> **文件格式提示**：`.md` / `.txt` 开箱支持；`.doc` / `.docx` 需挂载可选 DSH Office 套件；`.pdf` 需先转为文本或 Markdown 后再核查。
 
 ## 核心能力
 

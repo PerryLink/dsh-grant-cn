@@ -24,7 +24,9 @@ Install `dsh-research-core` and `dsh-grant-cn` into your DeepSeek Harness profil
 dsh plugin --profile <name> add dsh-research-core dsh-grant-cn
 ```
 
-Run `grant_check` on your proposal text (`.md`/`.txt`, or `.doc`/`.docx` when the optional DSH Office kit is mounted), validate figures with `grant_budget`, scan attachments with `grant_pack`, or combine everything via `grant_report` (or `/grant report <path>`).
+Run `grant_check` on your proposal text (`.md`/`.txt`, or `.doc`/`.docx` when the optional DSH Office kit is mounted), validate figures with `grant_budget`, scan attachments with `grant_pack`, or combine everything via `grant_report` (or `/grant report <path>`) — for example, ask in chat: *"Run `grant_check` on `./proposal.md` and list all missing checklist items and placeholder warnings."*
+
+> **Format note**: `.md` and `.txt` work out of the box; `.doc`/`.docx` require the optional DSH Office kit, and `.pdf` files must be converted to text/Markdown first.
 
 ## Core Capabilities
 
