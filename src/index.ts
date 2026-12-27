@@ -132,7 +132,11 @@ export function apply(ctx: Context, config: ConfigShape): void {
     logger.info(`ctx.researchEvidence is not mounted yet; local evidence store under ${resolved.root} will be used`)
   }
   const services = { get: (key: string): unknown => ctx.get(key) }
-  const resolve = (exec: ToolRunContext): Promise<GrantRuntime> => runtimeForAgent(runtime, services, exec.agent, exec.signal)
+  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
+  const resolve = (exec: ToolRunContext): Promise<GrantRuntime> => {
+    const signal = fiberSignal && exec.signal ? AbortSignal.any([fiberSignal, exec.signal]) : (exec.signal ?? fiberSignal)
+    return runtimeForAgent(runtime, services, exec.agent, signal)
+  }
   ctx.effect(() => ctx.tools.register(makeGrantCheckTool(resolve)), 'grant-cn: grant_check tool')
   ctx.effect(() => ctx.tools.register(makeGrantBudgetTool(resolve)), 'grant-cn: grant_budget tool')
   ctx.effect(() => ctx.tools.register(makeGrantPackTool(resolve)), 'grant-cn: grant_pack tool')
@@ -144,21 +148,21 @@ export function apply(ctx: Context, config: ConfigShape): void {
   ctx.inject(['skills'], (skillCtx) => {
     const scope = skillCtx as unknown as {
       readonly skills?: SkillRegistryLike
-      readonly effect?: (callback: () => () => void) => unknown
+      readonly effect?: (callback: () => () => void, label?: string) => unknown
     }
     if (scope.skills === undefined) return
     const dispose = registerGrantSkill(scope.skills)
-    if (typeof scope.effect === 'function') scope.effect(() => dispose)
+    if (typeof scope.effect === 'function') scope.effect(() => dispose, 'grant-cn: skill')
   })
 
   // Optional human `/grant` command. Profiles without a command registry skip it.
   ctx.inject(['commands'], (commandCtx) => {
     const scope = commandCtx as unknown as {
       readonly commands?: CommandRegistryLike
-      readonly effect?: (callback: () => () => void) => unknown
+      readonly effect?: (callback: () => () => void, label?: string) => unknown
     }
     if (scope.commands === undefined) return
     const dispose = registerGrantCommands(scope.commands, runtime, services)
-    if (typeof scope.effect === 'function') scope.effect(() => dispose)
+    if (typeof scope.effect === 'function') scope.effect(() => dispose, 'grant-cn: commands')
   })
 }

@@ -67,7 +67,7 @@ Pacotes de checklist, esquemas de políticas datadas, subcomandos de `/grant` e 
 ## Compatibilidade
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.4.0-alpha.1` · Node.js `>=24.9.0 <25` · OS: Windows / macOS / Linux · License: Apache-2.0
+DeepSeek Harness `>=0.4.0-rc.1` · Node.js `>=24.9.0 <25` · OS: Windows / macOS / Linux · License: Apache-2.0
 <!-- automd:compat -->
 
 ## Extensões e uso avançado
