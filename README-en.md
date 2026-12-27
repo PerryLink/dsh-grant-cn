@@ -9,7 +9,7 @@
 **中文基金申请书提交前检查插件（DeepSeek Harness）：提供 26 项可配置起步清单、章节与占位符检查、预算算术与文本解析、递归材料包扫描与哈希、跨文件核对、密封 REP 自查报告，以及可选 /grant 命令与 Web 工具卡片。**
 
 <!-- automd:compat -->
-> Compatibility: DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · License `Apache-2.0`
+> Compatibility: DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · License `Apache-2.0`
 <!-- /automd:compat -->
 
 > Community plugin maintained by PerryLink (not affiliated with DeepSeek).
@@ -54,7 +54,7 @@ Browse all PerryLink plugins inside DSH Desktop: **Marketplace -> Sources -> Add
 
 - **Declared Capabilities**: `tools:register`
 - **Local-First Execution**: Runs inside your local DeepSeek Harness runtime with zero telemetry sent to PerryLink.
-- **Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`, Node.js `>=24.9.0 <25`.
+- **Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`, Node.js `>=24.9.0 <25 || >=26.13.1`.
 
 ## Development & License
 
