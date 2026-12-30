@@ -22,6 +22,7 @@ import { makeGrantCrosscheckTool } from './tools/grant-crosscheck.ts'
 import { makeGrantEligibilityTool } from './tools/grant-eligibility.ts'
 import { makeGrantPackTool } from './tools/grant-pack.ts'
 import { makeGrantReportTool } from './tools/grant-report.ts'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 /** Cordis plugin name. */
 export const name = 'grant-cn'
@@ -169,7 +170,7 @@ export function apply(ctx: Context, config: ConfigShape): void {
       readonly skills?: SkillRegistryLike
       readonly effect?: (callback: () => () => void, label?: string) => unknown
     }
-    if (scope.fiber?.isDisposed || scope.fiber?.signal?.aborted) return
+    if (!isFiberLive(scope)) return
     if (scope.skills === undefined) return
     const dispose = registerGrantSkill(scope.skills)
     if (typeof scope.effect === 'function') scope.effect(() => dispose, 'grant-cn: skill')
@@ -182,7 +183,7 @@ export function apply(ctx: Context, config: ConfigShape): void {
       readonly commands?: CommandRegistryLike
       readonly effect?: (callback: () => () => void, label?: string) => unknown
     }
-    if (scope.fiber?.isDisposed || scope.fiber?.signal?.aborted) return
+    if (!isFiberLive(scope)) return
     if (scope.commands === undefined) return
     const dispose = registerGrantCommands(scope.commands, runtime, services)
     if (typeof scope.effect === 'function') scope.effect(() => dispose, 'grant-cn: commands')
