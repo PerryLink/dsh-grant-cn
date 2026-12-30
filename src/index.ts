@@ -132,10 +132,28 @@ export function apply(ctx: Context, config: ConfigShape): void {
     logger.info(`ctx.researchEvidence is not mounted yet; local evidence store under ${resolved.root} will be used`)
   }
   const services = { get: (key: string): unknown => ctx.get(key) }
-  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
-  const resolve = (exec: ToolRunContext): Promise<GrantRuntime> => {
-    const signal = fiberSignal && exec.signal ? AbortSignal.any([fiberSignal, exec.signal]) : (exec.signal ?? fiberSignal)
-    return runtimeForAgent(runtime, services, exec.agent, signal)
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  const fiberSignal = fiber?.signal
+  if (fiber?.isDisposed || fiberSignal?.aborted) return
+  const resolve = async (exec: ToolRunContext): Promise<GrantRuntime> => {
+    const scoped = fiberSignal && exec.signal ? new AbortController() : undefined
+    const onFiberAbort = scoped ? () => scoped.abort(fiberSignal?.reason) : undefined
+    const onExecAbort = scoped ? () => scoped.abort(exec.signal?.reason) : undefined
+    if (scoped && fiberSignal && exec.signal && onFiberAbort && onExecAbort) {
+      if (fiberSignal.aborted) scoped.abort(fiberSignal.reason)
+      else if (exec.signal.aborted) scoped.abort(exec.signal.reason)
+      else {
+        fiberSignal.addEventListener('abort', onFiberAbort, { once: true })
+        exec.signal.addEventListener('abort', onExecAbort, { once: true })
+      }
+    }
+    const signal = scoped ? scoped.signal : (exec.signal ?? fiberSignal)
+    try {
+      return await runtimeForAgent(runtime, services, exec.agent, signal)
+    } finally {
+      if (onFiberAbort) fiberSignal?.removeEventListener('abort', onFiberAbort)
+      if (onExecAbort) exec.signal?.removeEventListener('abort', onExecAbort)
+    }
   }
   ctx.effect(() => ctx.tools.register(makeGrantCheckTool(resolve)), 'grant-cn: grant_check tool')
   ctx.effect(() => ctx.tools.register(makeGrantBudgetTool(resolve)), 'grant-cn: grant_budget tool')
@@ -147,9 +165,11 @@ export function apply(ctx: Context, config: ConfigShape): void {
   // Optional model-facing workflow skill. Profiles without a skill registry still mount the tools.
   ctx.inject(['skills'], (skillCtx) => {
     const scope = skillCtx as unknown as {
+      readonly fiber?: { readonly isDisposed?: boolean; readonly signal?: AbortSignal }
       readonly skills?: SkillRegistryLike
       readonly effect?: (callback: () => () => void, label?: string) => unknown
     }
+    if (scope.fiber?.isDisposed || scope.fiber?.signal?.aborted) return
     if (scope.skills === undefined) return
     const dispose = registerGrantSkill(scope.skills)
     if (typeof scope.effect === 'function') scope.effect(() => dispose, 'grant-cn: skill')
@@ -158,9 +178,11 @@ export function apply(ctx: Context, config: ConfigShape): void {
   // Optional human `/grant` command. Profiles without a command registry skip it.
   ctx.inject(['commands'], (commandCtx) => {
     const scope = commandCtx as unknown as {
+      readonly fiber?: { readonly isDisposed?: boolean; readonly signal?: AbortSignal }
       readonly commands?: CommandRegistryLike
       readonly effect?: (callback: () => () => void, label?: string) => unknown
     }
+    if (scope.fiber?.isDisposed || scope.fiber?.signal?.aborted) return
     if (scope.commands === undefined) return
     const dispose = registerGrantCommands(scope.commands, runtime, services)
     if (typeof scope.effect === 'function') scope.effect(() => dispose, 'grant-cn: commands')

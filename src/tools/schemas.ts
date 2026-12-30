@@ -5,7 +5,7 @@
 
 export const ANALYSIS_SCHEMA = {
   type: 'object',
-  additionalProperties: true,
+  additionalProperties: false,
   properties: {
     sections: { type: 'json', required: true },
     findings: { type: 'json', required: true },
@@ -26,7 +26,7 @@ export const ANALYSIS_SCHEMA = {
 
 export const BUDGET_SCHEMA = {
   type: 'object',
-  additionalProperties: true,
+  additionalProperties: false,
   properties: {
     items: { type: 'json', required: true },
     direct: { type: 'number', required: true },
@@ -45,7 +45,7 @@ export const BUDGET_SCHEMA = {
 
 export const MATERIALS_SCHEMA = {
   type: 'object',
-  additionalProperties: true,
+  additionalProperties: false,
   properties: {
     rootId: { type: 'string', required: true },
     entries: { type: 'json', required: true },
